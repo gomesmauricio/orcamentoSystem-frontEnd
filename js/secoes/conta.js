@@ -27,6 +27,10 @@ App.registrar('conta', {
             <dt>Perfil</dt><dd>${esc(UI.PERFIS[u.perfil] || u.perfil)}</dd>
             <dt>O que posso fazer</dt><dd>${esc(permissoes[u.perfil] || '')}</dd>
             <dt>Último acesso</dt><dd>${UI.dataHora(u.ultimo_login)}</dd>
+            ${u.empresa ? `
+            <dt>Empresa</dt><dd>${esc(u.empresa.nome)}</dd>
+            <dt>Assinatura</dt><dd>${esc({ teste: 'Teste grátis', basico: 'Plano básico', profissional: 'Plano profissional' }[u.empresa.plano] || u.empresa.plano)}
+              ${u.empresa.status === 'teste' && u.empresa.teste_ate ? ` · até ${UI.data(u.empresa.teste_ate)}` : ''}</dd>` : ''}
           </dl>
         </section>
         <form class="card" id="formSenha" novalidate>

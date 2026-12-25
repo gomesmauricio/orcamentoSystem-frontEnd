@@ -22,6 +22,43 @@ const App = (() => {
   const usuario = () => Api.usuario();
   const pode = (...perfis) => perfis.includes(usuario()?.perfil);
   const podeVerCustos = () => pode('ADMIN', 'TECNICO');
+  const ehSuperAdmin = () => usuario()?.super_admin === true;
+
+  /** A seção aparece para o perfil do usuário (e, se for só do dono do sistema, para o super admin). */
+  const permitido = (secao) => {
+    const u = usuario();
+    return !!u && secao.perfis.includes(u.perfil) && (!secao.somenteSuperAdmin || u.super_admin === true);
+  };
+
+  /** Faixa no topo com os dias que faltam do teste grátis. */
+  function mostrarFaixaTeste() {
+    const faixa = UI.$('#faixaTeste');
+    const e = Api.empresa();
+    if (!faixa) return;
+    if (!e || e.status !== 'teste' || !e.teste_ate) {
+      faixa.classList.add('oculto');
+      return;
+    }
+    const fim = new Date(e.teste_ate + 'T23:59:59');
+    const dias = Math.max(0, Math.ceil((fim - Date.now()) / 86400000));
+    faixa.textContent = dias > 0
+      ? `Teste grátis: faltam ${dias} dia(s), até ${UI.data(e.teste_ate)}. Para continuar depois disso, fale com o suporte para ativar a assinatura.`
+      : 'O teste grátis termina hoje. Fale com o suporte para ativar a assinatura.';
+    faixa.classList.toggle('alerta', dias <= 3);
+    faixa.classList.remove('oculto');
+  }
+
+  /** Busca de novo os dados do usuário e da empresa (plano e status podem mudar). */
+  async function atualizarDados() {
+    try {
+      const eu = await Api.get('/api/auth/me');
+      const { empresa, ...usuarioAtual } = eu;
+      Api.atualizarSessao(usuarioAtual, empresa);
+      mostrarUsuario();
+      montarMenu();
+      mostrarFaixaTeste();
+    } catch (e) { /* 401 já leva ao login; outros erros não impedem o uso */ }
+  }
 
   async function carregarConfig(forcar = false) {
     if (!config || forcar) {
@@ -34,8 +71,9 @@ const App = (() => {
 
   function montarMenu() {
     const u = usuario();
+    if (!u) return;
     UI.$('#menu').innerHTML = ordem
-      .filter((id) => secoes[id].menu && secoes[id].perfis.includes(u.perfil))
+      .filter((id) => secoes[id].menu && permitido(secoes[id]))
       .map((id) => `<a href="#/${id}" data-secao="${id}"><span aria-hidden="true">${secoes[id].icone || '•'}</span>${UI.esc(secoes[id].titulo)}</a>`)
       .join('');
   }
@@ -58,7 +96,7 @@ const App = (() => {
       return;
     }
     const secao = secoes[id];
-    if (!secao || !secao.perfis.includes(u.perfil)) {
+    if (!secao || !permitido(secao)) {
       location.hash = '#/painel';
       return;
     }
@@ -90,6 +128,7 @@ const App = (() => {
 
     mostrarUsuario();
     montarMenu();
+    mostrarFaixaTeste();
 
     UI.$('#btnSair').addEventListener('click', () => Api.sair('saiu'));
     UI.$('#btnMenu').addEventListener('click', () => UI.$('#lateral').classList.toggle('aberta'));
@@ -103,6 +142,7 @@ const App = (() => {
     window.addEventListener('hashchange', rotear);
     carregarConfig().catch(() => { /* a tela mostra o erro quando precisar */ });
     rotear();
+    if (!s.usuario.deve_trocar_senha) atualizarDados();
   }
 
   /** Atualiza a sessão depois de trocar a senha (novo token). */
@@ -110,10 +150,11 @@ const App = (() => {
     Api.salvarSessao(resposta);
     mostrarUsuario();
     montarMenu();
+    mostrarFaixaTeste();
   }
 
   return {
-    registrar, iniciar, rotear, pode, podeVerCustos, usuario, carregarConfig, novaSessao,
+    registrar, iniciar, rotear, pode, podeVerCustos, ehSuperAdmin, usuario, carregarConfig, novaSessao,
     TODOS,
     get config() { return config; }
   };

@@ -36,14 +36,17 @@ const Api = (() => {
     sessionStorage.setItem(CHAVE, JSON.stringify({
       token: resposta.token,
       expira_em: resposta.expira_em,
-      usuario: resposta.usuario
+      usuario: resposta.usuario,
+      empresa: resposta.empresa || null
     }));
   }
 
-  function atualizarUsuario(usuario) {
+  /** Atualiza os dados guardados do usuário e da empresa (o token continua o mesmo). */
+  function atualizarSessao(usuario, empresa) {
     const s = sessao();
     if (!s) return;
-    s.usuario = { ...s.usuario, ...usuario };
+    if (usuario) s.usuario = { ...s.usuario, ...usuario };
+    if (empresa) s.empresa = empresa;
     sessionStorage.setItem(CHAVE, JSON.stringify(s));
   }
 
@@ -71,7 +74,7 @@ const Api = (() => {
   }
 
   async function requisicao(metodo, caminho, corpo, params) {
-    const publica = caminho === '/api/auth/login';
+    const publica = caminho === '/api/auth/login' || caminho === '/api/auth/cadastro';
     const headers = { Accept: 'application/json' };
     if (corpo !== undefined) headers['Content-Type'] = 'application/json';
     const s = sessao();
@@ -116,9 +119,10 @@ const Api = (() => {
   return {
     sessao,
     salvarSessao,
-    atualizarUsuario,
+    atualizarSessao,
     sair,
     usuario: () => sessao()?.usuario || null,
+    empresa: () => sessao()?.empresa || null,
     get: (caminho, params) => requisicao('GET', caminho, undefined, params),
     post: (caminho, corpo) => requisicao('POST', caminho, corpo ?? {}),
     put: (caminho, corpo) => requisicao('PUT', caminho, corpo ?? {}),

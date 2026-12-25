@@ -53,7 +53,14 @@ h3 { font-size: .95rem; margin: 16px 0 8px; }
 .aviso-login.info { color: var(--primaria); }
 
 /* ---------------- Layout do sistema ---------------- */
-.app { display: grid; grid-template-columns: 230px 1fr; grid-template-rows: auto 1fr; min-height: 100%; }
+.app { display: grid; grid-template-columns: 230px 1fr; grid-template-rows: auto auto 1fr; min-height: 100%;
+  grid-template-areas: "topo topo" "faixa faixa" "lateral conteudo"; }
+.app > .topo { grid-area: topo; }
+.app > .faixa-teste { grid-area: faixa; }
+.app > .lateral { grid-area: lateral; }
+.app > .conteudo { grid-area: conteudo; }
+.faixa-teste { background: #e0ecff; color: #1f4fa0; padding: 8px 18px; font-size: .9rem; font-weight: 600; }
+.faixa-teste.alerta { background: #fde4e1; color: #a23a1f; }
 .topo { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 10px 18px; background: var(--primaria); color: #fff; }
 .topo .marca { font-weight: 700; font-size: 1.05rem; }
@@ -236,7 +243,7 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 
 /* ---------------- Celular ---------------- */
 @media (max-width: 820px) {
-  .app { grid-template-columns: 1fr; }
+  .app { grid-template-columns: 1fr; grid-template-areas: "topo" "faixa" "lateral" "conteudo"; grid-template-rows: auto auto auto 1fr; }
   .btn-menu { display: block; }
   .lateral { display: none; }
   .lateral.aberta { display: block; }
@@ -248,3 +255,14 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 }
 
 .oculto-copia { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
+
+/* ---------------- Cadastro e termos ---------------- */
+.cadastro-card { width: min(560px, 100%); }
+.cadastro-card h3 { margin: 6px 0 -4px; color: var(--primaria); }
+.cadastro-card .grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.cadastro-chamada { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--linha); }
+.cadastro-chamada .btn { width: auto; padding: 8px 14px; }
+.texto-legal { max-width: 820px; margin: 0 auto; background: var(--card); }
+.texto-legal h2 { margin-top: 22px; }
+.texto-legal li { margin-bottom: 6px; }

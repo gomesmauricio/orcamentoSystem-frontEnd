@@ -2,18 +2,12 @@
 
 HTML, CSS e JavaScript puro, sem framework e sem build.
 
-## Algumas Telas
-
-### Painel
-![Painel com os indicadores do dia e os últimos orçamentos](painel.png)
-
-### Relatórios
-![Relatório de faturamento e lucro por mês](relatorios.png)
-
 ## Estrutura
 
 ```
 login.html          tela de login
+cadastro.html       "Criar conta grátis" (empresa nova em teste)
+termos.html         termos de uso e privacidade (MODELO: revise antes de publicar)
 index.html          sistema (menu e seções por perfil)
 css/style.css
 js/config.js        ENDEREÇO DA API: ajuste aqui
@@ -21,6 +15,7 @@ js/api.js           comunicação com a API e sessão
 js/ui.js            formatação, tabelas, janelas, cálculo
 js/app.js           menu, rotas e permissões de tela
 js/login.js
+js/cadastro.js
 js/secoes/          uma tela por arquivo: painel, orçamentos, clientes,
                     peças, relatórios, usuários, configurações, minha conta
 ```

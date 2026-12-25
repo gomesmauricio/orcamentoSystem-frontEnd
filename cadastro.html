@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:8080 http://127.0.0.1:8080; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Criar conta – Orçamentos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-pagina">
+  <main class="login-card cadastro-card">
+    <h1>Crie sua conta grátis</h1>
+    <p class="suave">Teste o sistema de orçamentos na sua assistência, sem cartão de crédito.</p>
+
+    <form id="formCadastro" novalidate>
+      <h3>Sua assistência</h3>
+      <label>Nome da assistência *
+        <input name="empresa" type="text" maxlength="120" autocomplete="organization" required>
+      </label>
+      <div class="grid">
+        <label>CNPJ (opcional)
+          <input name="cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00">
+        </label>
+        <label>Telefone / WhatsApp
+          <input name="telefone" type="tel" maxlength="20" autocomplete="tel" placeholder="(11) 90000-0000">
+        </label>
+      </div>
+
+      <h3>Seu acesso (administrador)</h3>
+      <label>Seu nome *
+        <input name="nome" type="text" maxlength="120" autocomplete="name" required>
+      </label>
+      <label>E-mail (será o seu login) *
+        <input name="email" type="email" maxlength="160" autocomplete="email" required>
+      </label>
+      <div class="grid">
+        <label>Senha *
+          <input name="senha" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        </label>
+        <label>Repita a senha *
+          <input name="confirmacao" type="password" maxlength="72" autocomplete="new-password" required>
+        </label>
+      </div>
+      <p class="suave pequeno">Mínimo de 8 caracteres, com letras e números.</p>
+
+      <label class="check">
+        <input name="aceite_termos" type="checkbox" required>
+        <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">termos de uso e a política de privacidade</a>.</span>
+      </label>
+
+      <p id="aviso" class="aviso-login" role="alert"></p>
+      <button id="btnCriar" class="btn" type="submit">Criar conta e começar o teste</button>
+    </form>
+    <p class="suave pequeno">Já tem conta? <a href="login.html">Entrar</a></p>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/cadastro.js"></script>
+</body>
+</html>
