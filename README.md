@@ -2,6 +2,14 @@
 
 HTML, CSS e JavaScript puro, sem framework e sem build.
 
+## Algumas Telas
+
+### Painel
+![Painel com os indicadores do dia e os últimos orçamentos](painel.png)
+
+### Relatórios
+![Relatório de faturamento e lucro por mês](relatorios.png)
+
 ## Estrutura
 
 ```
