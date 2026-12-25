@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:8080 http://127.0.0.1:8080; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Entrar – Orçamentos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-pagina">
+  <main class="login-card">
+    <h1>Orçamentos de Reparo</h1>
+    <p class="suave">Entre com o seu usuário para continuar.</p>
+
+    <form id="formLogin" novalidate>
+      <label>E-mail
+        <input id="email" name="email" type="email" autocomplete="username" required maxlength="160">
+      </label>
+      <label>Senha
+        <span class="senha-wrap">
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required maxlength="200">
+          <button type="button" id="verSenha" aria-label="Mostrar senha">Mostrar</button>
+        </span>
+      </label>
+      <p id="aviso" class="aviso-login" role="alert"></p>
+      <button id="btnEntrar" class="btn" type="submit">Entrar</button>
+    </form>
+    <p class="suave pequeno">Esqueceu a senha? Peça ao administrador para redefinir.</p>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

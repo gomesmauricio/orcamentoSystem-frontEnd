@@ -1,0 +1,122 @@
+'use strict';
+
+/**
+ * Estrutura do sistema: menu por perfil, rotas (#/secao/...) e dados comuns.
+ * Cada arquivo em js/secoes registra uma seção com App.registrar().
+ *
+ * Esconder um menu é só conforto visual: quem garante o acesso é a API,
+ * que confere o perfil em cada requisição.
+ */
+const App = (() => {
+  const secoes = {};
+  const ordem = [];
+  let config = null;
+
+  const TODOS = ['ADMIN', 'TECNICO', 'ATENDENTE'];
+
+  function registrar(id, definicao) {
+    secoes[id] = { perfis: TODOS, menu: true, ...definicao };
+    ordem.push(id);
+  }
+
+  const usuario = () => Api.usuario();
+  const pode = (...perfis) => perfis.includes(usuario()?.perfil);
+  const podeVerCustos = () => pode('ADMIN', 'TECNICO');
+
+  async function carregarConfig(forcar = false) {
+    if (!config || forcar) {
+      config = await Api.get('/api/configuracoes');
+      UI.$('#nomeLoja').textContent = config.loja || 'Orçamentos';
+      document.title = 'Orçamentos – ' + (config.loja || '');
+    }
+    return config;
+  }
+
+  function montarMenu() {
+    const u = usuario();
+    UI.$('#menu').innerHTML = ordem
+      .filter((id) => secoes[id].menu && secoes[id].perfis.includes(u.perfil))
+      .map((id) => `<a href="#/${id}" data-secao="${id}"><span aria-hidden="true">${secoes[id].icone || '•'}</span>${UI.esc(secoes[id].titulo)}</a>`)
+      .join('');
+  }
+
+  function mostrarUsuario() {
+    const u = usuario();
+    UI.$('#nomeUsuario').textContent = u.nome;
+    UI.$('#perfilUsuario').textContent = UI.PERFIS[u.perfil] || u.perfil;
+  }
+
+  async function rotear() {
+    const u = usuario();
+    if (!u) return Api.sair();
+
+    const partes = (location.hash.replace(/^#\/?/, '') || 'painel').split('/').map(decodeURIComponent);
+    const id = partes[0];
+
+    if (u.deve_trocar_senha && id !== 'conta') {
+      location.hash = '#/conta';
+      return;
+    }
+    const secao = secoes[id];
+    if (!secao || !secao.perfis.includes(u.perfil)) {
+      location.hash = '#/painel';
+      return;
+    }
+
+    UI.$$('#menu a').forEach((a) => a.classList.toggle('ativo', a.dataset.secao === id));
+    UI.$('#lateral').classList.remove('aberta');
+
+    const main = UI.$('#conteudo');
+    main.innerHTML = '<p class="carregando">Carregando…</p>';
+    window.scrollTo(0, 0);
+    try {
+      await secao.render(main, partes.slice(1));
+    } catch (e) {
+      if (e.status === 401) return;
+      main.innerHTML = `<div class="card erro-box"><p>${UI.esc(e.message)}</p>
+        <a class="btn ghost" href="#/painel">Voltar ao painel</a></div>`;
+    }
+  }
+
+  function iniciar() {
+    const s = Api.sessao();
+    if (!s) {
+      Api.sair();
+      return;
+    }
+    // encerra sozinho quando o token vencer
+    const restante = new Date(s.expira_em) - Date.now();
+    if (restante > 0 && restante < 2 ** 31) setTimeout(() => Api.sair('expirada'), restante);
+
+    mostrarUsuario();
+    montarMenu();
+
+    UI.$('#btnSair').addEventListener('click', () => Api.sair('saiu'));
+    UI.$('#btnMenu').addEventListener('click', () => UI.$('#lateral').classList.toggle('aberta'));
+
+    // linhas de tabela clicáveis
+    document.addEventListener('click', (ev) => {
+      const tr = ev.target.closest('tr[data-href]');
+      if (tr && !ev.target.closest('a, button, input, select')) location.hash = tr.dataset.href;
+    });
+
+    window.addEventListener('hashchange', rotear);
+    carregarConfig().catch(() => { /* a tela mostra o erro quando precisar */ });
+    rotear();
+  }
+
+  /** Atualiza a sessão depois de trocar a senha (novo token). */
+  function novaSessao(resposta) {
+    Api.salvarSessao(resposta);
+    mostrarUsuario();
+    montarMenu();
+  }
+
+  return {
+    registrar, iniciar, rotear, pode, podeVerCustos, usuario, carregarConfig, novaSessao,
+    TODOS,
+    get config() { return config; }
+  };
+})();
+
+document.addEventListener('DOMContentLoaded', App.iniciar);

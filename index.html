@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:8080 http://127.0.0.1:8080; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Orçamentos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topo">
+      <div>
+        <button id="btnMenu" class="btn-menu" type="button" aria-label="Abrir menu">☰</button>
+        <span id="nomeLoja" class="marca">Orçamentos</span>
+      </div>
+      <div class="usuario">
+        <span id="nomeUsuario" class="nome-usuario"></span>
+        <span id="perfilUsuario" class="tag-perfil"></span>
+        <a href="#/conta">Minha conta</a>
+        <button id="btnSair" class="btn ghost" type="button">Sair</button>
+      </div>
+    </header>
+
+    <aside id="lateral" class="lateral">
+      <nav id="menu" aria-label="Menu principal"></nav>
+    </aside>
+
+    <main id="conteudo" class="conteudo"></main>
+  </div>
+
+  <!-- preenchido na hora de imprimir o orçamento -->
+  <div id="printArea" class="print-only"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+  <!-- a ordem abaixo define a ordem do menu -->
+  <script src="js/secoes/painel.js"></script>
+  <script src="js/secoes/orcamentos.js"></script>
+  <script src="js/secoes/clientes.js"></script>
+  <script src="js/secoes/pecas.js"></script>
+  <script src="js/secoes/relatorios.js"></script>
+  <script src="js/secoes/usuarios.js"></script>
+  <script src="js/secoes/configuracoes.js"></script>
+  <script src="js/secoes/conta.js"></script>
+</body>
+</html>
