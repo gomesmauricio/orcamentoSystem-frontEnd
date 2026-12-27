@@ -48,6 +48,16 @@ const App = (() => {
     faixa.classList.remove('oculto');
   }
 
+  /** Nome da assistência e da tela no cabeçalho e na aba do navegador (vale para todos os perfis). */
+  let telaAtual = '';
+  function mostrarCabecalho(titulo) {
+    if (titulo !== undefined) telaAtual = titulo;
+    const empresa = Api.empresa()?.nome || config?.loja || 'Orçamentos';
+    UI.$('#nomeLoja').textContent = empresa;
+    UI.$('#telaAtual').textContent = telaAtual;
+    document.title = (telaAtual ? telaAtual + ' – ' : '') + empresa;
+  }
+
   /** Busca de novo os dados do usuário e da empresa (plano e status podem mudar). */
   async function atualizarDados() {
     try {
@@ -57,14 +67,19 @@ const App = (() => {
       mostrarUsuario();
       montarMenu();
       mostrarFaixaTeste();
+      mostrarCabecalho();
     } catch (e) { /* 401 já leva ao login; outros erros não impedem o uso */ }
   }
 
   async function carregarConfig(forcar = false) {
     if (!config || forcar) {
       config = await Api.get('/api/configuracoes');
-      UI.$('#nomeLoja').textContent = config.loja || 'Orçamentos';
-      document.title = 'Orçamentos – ' + (config.loja || '');
+      // o nome da loja nas configurações é o nome da empresa: mantém a sessão em dia
+      const empresa = Api.empresa();
+      if (empresa && config.loja && empresa.nome !== config.loja) {
+        Api.atualizarSessao(usuario(), { ...empresa, nome: config.loja });
+      }
+      mostrarCabecalho();
     }
     return config;
   }
@@ -102,6 +117,10 @@ const App = (() => {
     }
 
     UI.$$('#menu a').forEach((a) => a.classList.toggle('ativo', a.dataset.secao === id));
+    // subtelas: "Orçamentos › Novo", "Clientes › Detalhes"...
+    const SUBTELAS = { novo: 'Novo', editar: 'Editar', ver: 'Detalhes', fornecedores: 'Fornecedores' };
+    const sub = SUBTELAS[partes[1]];
+    mostrarCabecalho((secao.titulo || '') + (sub ? ' › ' + sub : ''));
     UI.$('#lateral').classList.remove('aberta');
 
     const main = UI.$('#conteudo');
@@ -129,6 +148,7 @@ const App = (() => {
     mostrarUsuario();
     montarMenu();
     mostrarFaixaTeste();
+    mostrarCabecalho();
 
     UI.$('#btnSair').addEventListener('click', () => Api.sair('saiu'));
     UI.$('#btnMenu').addEventListener('click', () => UI.$('#lateral').classList.toggle('aberta'));
