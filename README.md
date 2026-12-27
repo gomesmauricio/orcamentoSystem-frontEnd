@@ -7,6 +7,8 @@ HTML, CSS e JavaScript puro, sem framework e sem build.
 ```
 login.html          tela de login
 cadastro.html       "Criar conta grátis" (empresa nova em teste)
+esqueci-senha.html  "Esqueci minha senha" (pede o link por e-mail)
+redefinir-senha.html  cria a nova senha a partir do link do e-mail
 termos.html         termos de uso e privacidade (MODELO: revise antes de publicar)
 index.html          sistema (menu e seções por perfil)
 css/style.css
@@ -17,7 +19,8 @@ js/app.js           menu, rotas e permissões de tela
 js/login.js
 js/cadastro.js
 js/secoes/          uma tela por arquivo: painel, orçamentos, clientes,
-                    peças, relatórios, usuários, configurações, minha conta
+                    peças, relatórios, usuários, configurações, minha conta,
+                    assinatura (planos da Kiwify) e empresas (super admin)
 ```
 
 ## Rodar no computador

@@ -74,7 +74,8 @@ const Api = (() => {
   }
 
   async function requisicao(metodo, caminho, corpo, params) {
-    const publica = caminho === '/api/auth/login' || caminho === '/api/auth/cadastro';
+    const publica = ['/api/auth/login', '/api/auth/cadastro', '/api/auth/esqueci-senha',
+      '/api/auth/redefinir-senha', '/api/auth/redefinir-senha/verificar'].includes(caminho);
     const headers = { Accept: 'application/json' };
     if (corpo !== undefined) headers['Content-Type'] = 'application/json';
     const s = sessao();

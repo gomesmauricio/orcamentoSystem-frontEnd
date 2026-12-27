@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:8080 http://127.0.0.1:8080; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Nova senha – Orçamentos</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-pagina">
+  <main class="login-card">
+    <h1>Crie uma nova senha</h1>
+    <p id="conta" class="suave">Conferindo o link…</p>
+
+    <form id="formRedefinir" novalidate hidden>
+      <label>Nova senha
+        <input id="senha" name="senha" type="password" autocomplete="new-password" required maxlength="200">
+      </label>
+      <label>Repita a nova senha
+        <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" required maxlength="200">
+      </label>
+      <p class="suave pequeno">Mínimo de 8 caracteres, com letras e números. Ao salvar, você sai de todos os aparelhos.</p>
+      <p id="aviso" class="aviso-login" role="alert"></p>
+      <button id="btnSalvar" class="btn" type="submit">Salvar nova senha</button>
+    </form>
+    <p id="pedirOutro" class="pequeno" hidden><a class="btn ghost" href="esqueci-senha.html">Pedir um novo link</a></p>
+    <p class="pequeno"><a href="login.html">← Voltar para o login</a></p>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/redefinir-senha.js"></script>
+</body>
+</html>

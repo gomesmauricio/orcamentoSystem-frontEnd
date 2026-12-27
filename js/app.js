@@ -31,20 +31,82 @@ const App = (() => {
   };
 
   /** Faixa no topo com os dias que faltam do teste grátis. */
+  /** Dias até o fim do dia informado (negativo = já passou). */
+  function diasAte(iso) {
+    return Math.ceil((new Date(iso + 'T23:59:59') - Date.now()) / 86400000) - 1;
+  }
+
+  const TOLERANCIA_DIAS = 3; // igual à API: dias de uso depois do vencimento
+
+  /**
+   * Situação da assinatura da empresa, em texto, para a faixa do topo e as telas.
+   * aviso: mensagem para a faixa (null = sem faixa); alerta: faixa vermelha;
+   * resumo: uma linha para "Minha conta" e "Assinatura".
+   */
+  function situacaoAssinatura(e) {
+    if (!e) return { aviso: null, alerta: false, resumo: '–' };
+    const periodo = e.assinatura_periodo === 'anual' ? 'plano anual' : 'plano mensal';
+    if (e.status === 'teste') {
+      if (!e.teste_ate) return { aviso: null, alerta: false, resumo: 'Teste grátis' };
+      const dias = diasAte(e.teste_ate);
+      return {
+        aviso: dias > 0
+          ? `Teste grátis: faltam ${dias} dia(s), até ${UI.data(e.teste_ate)}.`
+          : 'O teste grátis termina hoje.',
+        alerta: dias <= 3,
+        resumo: `Teste grátis até ${UI.data(e.teste_ate)}`
+      };
+    }
+    if (e.status === 'ativa' && e.pago_ate) {
+      const dias = diasAte(e.pago_ate);
+      const venc = UI.data(e.pago_ate);
+      if (dias < 0) {
+        const restam = Math.max(0, TOLERANCIA_DIAS + dias + 1);
+        return {
+          aviso: `A assinatura venceu em ${venc}. Renove para não perder o acesso`
+            + (restam > 0 ? ` (bloqueia em ${restam} dia(s)).` : ' (bloqueia amanhã).'),
+          alerta: true,
+          resumo: `Vencida em ${venc}`
+        };
+      }
+      if (e.assinatura_status === 'atrasada') {
+        return {
+          aviso: `O pagamento da assinatura está em atraso. Regularize até ${venc} para não perder o acesso.`,
+          alerta: true,
+          resumo: `Pagamento em atraso · acesso até ${venc}`
+        };
+      }
+      if (e.assinatura_status === 'cancelada') {
+        return {
+          aviso: `Assinatura cancelada: você usa o sistema até ${venc}.`,
+          alerta: dias <= 7,
+          resumo: `Cancelada · acesso até ${venc}`
+        };
+      }
+      return { aviso: null, alerta: false, resumo: `Ativa · ${periodo} · paga até ${venc}` };
+    }
+    if (e.status === 'ativa') return { aviso: null, alerta: false, resumo: 'Ativa (sem vencimento)' };
+    return { aviso: null, alerta: false, resumo: e.status };
+  }
+
   function mostrarFaixaTeste() {
     const faixa = UI.$('#faixaTeste');
-    const e = Api.empresa();
     if (!faixa) return;
-    if (!e || e.status !== 'teste' || !e.teste_ate) {
+    const s = situacaoAssinatura(Api.empresa());
+    if (!s.aviso) {
       faixa.classList.add('oculto');
       return;
     }
-    const fim = new Date(e.teste_ate + 'T23:59:59');
-    const dias = Math.max(0, Math.ceil((fim - Date.now()) / 86400000));
-    faixa.textContent = dias > 0
-      ? `Teste grátis: faltam ${dias} dia(s), até ${UI.data(e.teste_ate)}. Para continuar depois disso, fale com o suporte para ativar a assinatura.`
-      : 'O teste grátis termina hoje. Fale com o suporte para ativar a assinatura.';
-    faixa.classList.toggle('alerta', dias <= 3);
+    faixa.textContent = s.aviso + ' ';
+    if (pode('ADMIN')) {
+      const a = document.createElement('a');
+      a.href = '#/assinatura';
+      a.textContent = Api.empresa()?.status === 'teste' ? 'Assinar agora' : 'Ver assinatura';
+      faixa.appendChild(a);
+    } else {
+      faixa.appendChild(document.createTextNode('Avise o administrador da assistência.'));
+    }
+    faixa.classList.toggle('alerta', s.alerta);
     faixa.classList.remove('oculto');
   }
 
@@ -91,7 +153,18 @@ const App = (() => {
       .filter((id) => secoes[id].menu && permitido(secoes[id]))
       .map((id) => `<a href="#/${id}" data-secao="${id}"><span aria-hidden="true">${secoes[id].icone || '•'}</span>${UI.esc(secoes[id].titulo)}</a>`)
       .join('');
+    marcarMenu();
   }
+
+  /** Destaca no menu a seção aberta (também depois de o menu ser montado de novo). */
+  function marcarMenu() {
+    const atual = (location.hash.replace(/^#\/?/, '') || 'painel').split('/')[0];
+    UI.$$('#menu a').forEach((a) => a.classList.toggle('ativo', a.dataset.secao === atual));
+  }
+
+  // cada navegação ganha um número: a tela que terminar de carregar depois
+  // de a pessoa já ter ido para outra não escreve por cima da nova
+  let navegacao = 0;
 
   function mostrarUsuario() {
     const u = usuario();
@@ -116,21 +189,27 @@ const App = (() => {
       return;
     }
 
-    UI.$$('#menu a').forEach((a) => a.classList.toggle('ativo', a.dataset.secao === id));
+    marcarMenu();
     // subtelas: "Orçamentos › Novo", "Clientes › Detalhes"...
     const SUBTELAS = { novo: 'Novo', editar: 'Editar', ver: 'Detalhes', fornecedores: 'Fornecedores' };
     const sub = SUBTELAS[partes[1]];
     mostrarCabecalho((secao.titulo || '') + (sub ? ' › ' + sub : ''));
     UI.$('#lateral').classList.remove('aberta');
 
+    const minha = ++navegacao;
     const main = UI.$('#conteudo');
-    main.innerHTML = '<p class="carregando">Carregando…</p>';
+    // a tela desenha numa área só dela; se a pessoa sair antes de carregar,
+    // essa área já saiu da página e nada aparece por cima da tela nova
+    const area = document.createElement('div');
+    area.className = 'area-secao';
+    area.innerHTML = '<p class="carregando">Carregando…</p>';
+    main.replaceChildren(area);
     window.scrollTo(0, 0);
     try {
-      await secao.render(main, partes.slice(1));
+      await secao.render(area, partes.slice(1));
     } catch (e) {
-      if (e.status === 401) return;
-      main.innerHTML = `<div class="card erro-box"><p>${UI.esc(e.message)}</p>
+      if (e.status === 401 || minha !== navegacao) return;
+      area.innerHTML = `<div class="card erro-box"><p>${UI.esc(e.message)}</p>
         <a class="btn ghost" href="#/painel">Voltar ao painel</a></div>`;
     }
   }
@@ -175,6 +254,7 @@ const App = (() => {
 
   return {
     registrar, iniciar, rotear, pode, podeVerCustos, ehSuperAdmin, usuario, carregarConfig, novaSessao,
+    atualizarDados, situacaoAssinatura,
     TODOS,
     get config() { return config; }
   };

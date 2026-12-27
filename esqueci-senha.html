@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:8080 http://127.0.0.1:8080; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Esqueci minha senha – Orçamentos</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-pagina">
+  <main class="login-card">
+    <h1>Esqueci minha senha</h1>
+    <p class="suave">Informe o e-mail que você usa para entrar. Vamos enviar um link para criar uma nova senha.</p>
+
+    <form id="formEsqueci" novalidate>
+      <label>E-mail
+        <input id="email" name="email" type="email" autocomplete="username" required maxlength="160">
+      </label>
+      <p id="aviso" class="aviso-login" role="alert"></p>
+      <button id="btnEnviar" class="btn" type="submit">Enviar link</button>
+    </form>
+    <p class="suave pequeno">Não recebeu? Confira a caixa de spam ou peça ao administrador da sua assistência para redefinir a senha.</p>
+    <p class="pequeno"><a href="login.html">← Voltar para o login</a></p>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/esqueci-senha.js"></script>
+</body>
+</html>

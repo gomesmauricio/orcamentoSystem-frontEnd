@@ -29,8 +29,8 @@ App.registrar('conta', {
             <dt>Último acesso</dt><dd>${UI.dataHora(u.ultimo_login)}</dd>
             ${u.empresa ? `
             <dt>Empresa</dt><dd>${esc(u.empresa.nome)}</dd>
-            <dt>Assinatura</dt><dd>${esc({ teste: 'Teste grátis', basico: 'Plano básico', profissional: 'Plano profissional' }[u.empresa.plano] || u.empresa.plano)}
-              ${u.empresa.status === 'teste' && u.empresa.teste_ate ? ` · até ${UI.data(u.empresa.teste_ate)}` : ''}</dd>` : ''}
+            <dt>Assinatura</dt><dd>${esc(App.situacaoAssinatura(u.empresa).resumo)}
+              ${App.pode('ADMIN') ? ' · <a href="#/assinatura">ver planos</a>' : ''}</dd>` : ''}
           </dl>
         </section>
         <form class="card" id="formSenha" novalidate>
