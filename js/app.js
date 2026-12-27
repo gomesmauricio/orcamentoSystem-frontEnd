@@ -21,7 +21,7 @@ const App = (() => {
 
   const usuario = () => Api.usuario();
   const pode = (...perfis) => perfis.includes(usuario()?.perfil);
-  const podeVerCustos = () => pode('ADMIN', 'TECNICO');
+  const podeVerCustos = () => pode('ADMIN'); // custo, margem, lucro e fornecedores: só o administrador
   const ehSuperAdmin = () => usuario()?.super_admin === true;
 
   /** A seção aparece para o perfil do usuário (e, se for só do dono do sistema, para o super admin). */

@@ -5,10 +5,12 @@
   const CATEGORIAS = Object.entries(UI.CATEGORIAS);
 
   App.registrar('pecas', {
-    titulo: 'Peças e fornecedores',
+    // técnico: só o catálogo, para consulta (sem custos, fornecedores e histórico)
+    get titulo() { return App.pode('ADMIN') ? 'Peças e fornecedores' : 'Catálogo de peças'; },
     icone: '🔧',
     perfis: ['ADMIN', 'TECNICO'],
     async render(el, [acao, id]) {
+      if (!App.pode('ADMIN')) return catalogoConsulta(el);
       if (acao === 'ver') return ver(el, id);
       if (acao === 'fornecedores') return fornecedores(el);
       return catalogo(el);
@@ -20,6 +22,41 @@
       <a href="#/pecas" class="${ativa === 'catalogo' ? 'ativo' : ''}">Catálogo de peças</a>
       <a href="#/pecas/fornecedores" class="${ativa === 'fornecedores' ? 'ativo' : ''}">Fornecedores</a>
     </nav>`;
+
+  // ================================================================ catálogo (técnico)
+
+  async function catalogoConsulta(el) {
+    el.innerHTML = `
+      <div class="cab-secao"><h1>Catálogo de peças</h1></div>
+      <section class="card">
+        <form id="filtro" class="linha-filtros">
+          ${UI.campo('Buscar', '<input name="busca" type="search" placeholder="Descrição, código, marca ou modelo compatível">')}
+          ${UI.campo('Categoria', UI.select('categoria', [['', 'Todas'], ...CATEGORIAS], ''))}
+          <button class="btn" type="submit">Buscar</button>
+        </form>
+        <p class="suave pequeno">Preço ao cliente já com a margem da assistência. Peça nova ou preço desatualizado: fale com o administrador.</p>
+      </section>
+      <section class="card"><div id="resultado"><p class="carregando">Carregando…</p></div></section>`;
+    const colunas = [
+      { titulo: 'Peça', render: (p) => esc(p.descricao) + (p.ativo ? '' : ' <span class="tag">inativa</span>') },
+      { titulo: 'Categoria', render: (p) => esc(UI.CATEGORIAS[p.categoria] || p.categoria) },
+      { titulo: 'Código', campo: 'codigo' },
+      { titulo: 'Serve em', campo: 'compatibilidade' },
+      { titulo: 'Preço ao cliente', render: (p) => p.preco_sugerido != null ? moeda(p.preco_sugerido) : '<span class="suave">sem preço</span>', num: true }
+    ];
+    const form = $('#filtro', el);
+    const carregar = async () => {
+      const alvo = $('#resultado', el);
+      try {
+        const linhas = await Api.get('/api/pecas', UI.dadosForm(form));
+        alvo.innerHTML = UI.tabela(colunas, linhas, { vazio: 'Nenhuma peça encontrada.' });
+      } catch (e) { alvo.innerHTML = `<p class="vazio">${esc(e.message)}</p>`; }
+    };
+    form.addEventListener('submit', (e) => { e.preventDefault(); carregar(); });
+    $('[name=categoria]', form).addEventListener('change', carregar);
+    $('[name=busca]', form).addEventListener('input', UI.debounce(carregar, 400));
+    carregar();
+  }
 
   // ================================================================ catálogo
 

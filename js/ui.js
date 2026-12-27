@@ -248,7 +248,8 @@ const UI = (() => {
     const linhas = itens.map((it) => {
       const qtd = Math.max(0, num(it.quantidade));
       const custo = Math.max(0, num(it.custo_unitario));
-      const precoUnit = r2(custo * (1 + m));
+      // preco_fixo: preço ao cliente já conhecido (tela do técnico, que não vê o custo)
+      const precoUnit = it.preco_fixo != null && it.preco_fixo !== '' ? r2(Math.max(0, num(it.preco_fixo))) : r2(custo * (1 + m));
       const subtotal = r2(precoUnit * qtd);
       custoPecas += custo * qtd;
       precoPecas += subtotal;

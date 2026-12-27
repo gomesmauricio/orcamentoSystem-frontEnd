@@ -6,8 +6,9 @@
   const ABAS = [
     { id: 'faturamento', titulo: 'Faturamento e lucro', perfis: ['ADMIN'] },
     { id: 'clientes', titulo: 'Clientes', perfis: ['ADMIN'] },
-    { id: 'pecas', titulo: 'Peças mais usadas', perfis: ['ADMIN', 'TECNICO'] },
-    { id: 'precos', titulo: 'Histórico de preços', perfis: ['ADMIN', 'TECNICO'] }
+    { id: 'pecas', titulo: 'Peças mais usadas', perfis: ['ADMIN'] },
+    { id: 'precos', titulo: 'Histórico de preços', perfis: ['ADMIN'] },
+    { id: 'meu-mes', titulo: 'Meu mês', perfis: ['ADMIN', 'TECNICO'] }
   ];
 
   App.registrar('relatorios', {
@@ -23,7 +24,7 @@
           `<a href="#/relatorios/${a.id}" class="${a.id === atual.id ? 'ativo' : ''}">${esc(a.titulo)}</a>`).join('')}</nav>
         <div id="relatorio"></div>`;
       const alvo = $('#relatorio', el);
-      const telas = { faturamento, clientes, pecas, precos };
+      const telas = { faturamento, clientes, pecas, precos, 'meu-mes': meuMes };
       await telas[atual.id](alvo);
     }
   });
@@ -210,5 +211,57 @@
     };
     form.addEventListener('submit', (e) => { e.preventDefault(); carregar().catch(UI.erro); });
     await carregar();
+  }
+  // ---------------------------------------------------------------- meu mês
+
+  /** Orçamentos que a pessoa logada criou no mês e os dela faturados (concluídos com pagamento). */
+  async function meuMes(el) {
+    const hoje = new Date();
+    const mesAtual = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+    el.innerHTML = `
+      <section class="card">
+        <form class="linha-filtros" id="filtro">
+          ${UI.campo('Mês', `<input name="mes" type="month" value="${mesAtual}" max="${mesAtual}">`)}
+        </form>
+      </section>
+      <div id="dados"><p class="carregando">Carregando…</p></div>`;
+    const campo = $('[name=mes]', el);
+    const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', debito: 'Débito', credito: 'Crédito', misto: 'Misto' };
+    const carregar = async () => {
+      const alvo = $('#dados', el);
+      try {
+        const r = await Api.get('/api/relatorios/meu-mes', { mes: campo.value || mesAtual });
+        alvo.innerHTML = `
+          <div class="indicadores">
+            <div class="indicador"><div class="rotulo">Orçamentos que gerei</div><div class="valor">${r.gerados_qtd}</div><div class="suave pequeno">${moeda(r.gerados_total)} em orçamentos</div></div>
+            <div class="indicador"><div class="rotulo">Faturados</div><div class="valor">${r.faturados_qtd}</div><div class="suave pequeno">serviços meus pagos no mês</div></div>
+            <div class="indicador"><div class="rotulo">Total faturado</div><div class="valor">${moeda(r.faturados_total)}</div></div>
+          </div>
+          <section class="card">
+            <h2>Faturados no mês</h2>
+            ${UI.tabela([
+              { titulo: 'Nº', campo: 'numero' },
+              { titulo: 'Concluído em', campo: 'data', tipo: 'data' },
+              { titulo: 'Cliente', campo: 'cliente' },
+              { titulo: 'Equipamento', campo: 'equipamento' },
+              { titulo: 'Pagamento', render: (l) => esc(FORMAS[l.forma_pagamento] || l.forma_pagamento || '') },
+              { titulo: 'Recebido', campo: 'valor_recebido', tipo: 'moeda' }
+            ], r.faturados, { link: (l) => '#/orcamentos/ver/' + l.id, vazio: 'Nenhum serviço seu foi pago neste mês.' })}
+          </section>
+          <section class="card">
+            <h2>Orçamentos que gerei no mês</h2>
+            ${UI.tabela([
+              { titulo: 'Nº', campo: 'numero' },
+              { titulo: 'Data', campo: 'data', tipo: 'data' },
+              { titulo: 'Cliente', campo: 'cliente' },
+              { titulo: 'Equipamento', campo: 'equipamento' },
+              { titulo: 'Status', campo: 'status', tipo: 'status' },
+              { titulo: 'Total', campo: 'total', tipo: 'moeda' }
+            ], r.gerados, { link: (l) => '#/orcamentos/ver/' + l.id, vazio: 'Você não gerou orçamentos neste mês.' })}
+          </section>`;
+      } catch (e) { alvo.innerHTML = `<p class="vazio">${esc(e.message)}</p>`; }
+    };
+    campo.addEventListener('change', carregar);
+    carregar();
   }
 })();

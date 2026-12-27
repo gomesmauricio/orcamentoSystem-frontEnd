@@ -86,11 +86,17 @@
       id ? Api.get('/api/orcamentos/' + id) : Promise.resolve(null)
     ]);
     const pecaPorId = new Map(catalogo.map((p) => [String(p.id), p]));
+    // técnico: monta pelo catálogo, vendo só o preço ao cliente (sem custo nem margem)
+    const semCusto = !App.podeVerCustos();
+    const itemVazio = () => ({ peca_id: null, descricao: '', quantidade: 1, custo_unitario: '', preco_fixo: null });
 
     let itens = atual
-      ? atual.itens.map((i) => ({ peca_id: i.peca_id, descricao: i.descricao, quantidade: i.quantidade, custo_unitario: i.custo_unitario }))
-      : [{ peca_id: null, descricao: '', quantidade: 1, custo_unitario: '' }];
-    if (!itens.length) itens.push({ peca_id: null, descricao: '', quantidade: 1, custo_unitario: '' });
+      ? atual.itens.map((i) => ({
+        peca_id: i.peca_id, descricao: i.descricao, quantidade: i.quantidade, custo_unitario: i.custo_unitario,
+        preco_fixo: semCusto ? i.preco_unitario : null, existente: true
+      }))
+      : [itemVazio()];
+    if (!itens.length) itens.push(itemVazio());
 
     const v = atual || {
       cliente_id: clienteInicial ? Number(clienteInicial) : '',
@@ -104,8 +110,11 @@
     const opcoesClientes = [['', '— selecione o cliente —'],
       ...clientes.filter((c) => c.ativo || c.id === v.cliente_id)
         .map((c) => [c.id, c.nome + (c.telefone ? ' · ' + c.telefone : '')])];
-    const opcoesPecas = [['', '— peça avulsa —'],
-      ...catalogo.map((p) => [p.id, p.descricao + (p.ultimo_custo != null ? ' · ' + moeda(p.ultimo_custo) : '')])];
+    const opcoesPecas = semCusto
+      ? [['', '— escolha a peça —'], ...catalogo.filter((p) => p.preco_sugerido != null)
+        .map((p) => [p.id, p.descricao + ' · ' + moeda(p.preco_sugerido)])]
+      : [['', '— peça avulsa —'],
+        ...catalogo.map((p) => [p.id, p.descricao + (p.ultimo_custo != null ? ' · ' + moeda(p.ultimo_custo) : '')])];
 
     el.innerHTML = `
       <a class="voltar" href="${id ? '#/orcamentos/ver/' + esc(id) : '#/orcamentos'}">← Voltar</a>
@@ -126,16 +135,17 @@
           <div class="card-head"><h2>Peças</h2><button type="button" class="btn mini" id="addItem">+ Adicionar peça</button></div>
           <div class="tabela-wrap">
             <table class="tabela itens">
-              <thead><tr><th>Catálogo</th><th>Descrição</th><th class="num">Qtd</th><th class="num">Custo unit. (R$)</th><th class="num">Preço ao cliente</th><th></th></tr></thead>
+              <thead><tr><th>Catálogo</th><th>Descrição</th><th class="num">Qtd</th>${semCusto ? '' : '<th class="num">Custo unit. (R$)</th>'}<th class="num">Preço ao cliente</th><th></th></tr></thead>
               <tbody id="itens"></tbody>
             </table>
           </div>
+          ${semCusto ? '<p class="suave pequeno">Escolha as peças pelo catálogo; o preço ao cliente é calculado pelo sistema. Peça que não está no catálogo, ou sem preço, o administrador inclui.</p>' : ''}
         </section>
 
         <section class="card">
           <h2>Valores</h2>
           <div class="grid">
-            ${UI.campo('Markup nas peças (%)', UI.input('markup_pct', v.markup_pct, 'type="number" min="0" step="1"'))}
+            ${semCusto ? '' : UI.campo('Markup nas peças (%)', UI.input('markup_pct', v.markup_pct, 'type="number" min="0" step="1"'))}
             ${UI.campo('Mão de obra (R$)', UI.input('mao_de_obra', v.mao_de_obra, 'type="number" min="0" step="0.01"'))}
             ${UI.campo('Taxa da maquininha (%)', UI.input('taxa_cartao_pct', v.taxa_cartao_pct, 'type="number" min="0" max="99" step="0.01"'))}
             ${UI.campo('Desconto à vista (%)', UI.input('desconto_vista_pct', v.desconto_vista_pct, 'type="number" min="0" max="100" step="0.5"'))}
@@ -192,15 +202,22 @@
 
     // ---- peças
     function renderItens() {
-      $('#itens', el).innerHTML = itens.map((it, i) => `
+      $('#itens', el).innerHTML = itens.map((it, i) => {
+        // técnico: item fora do catálogo que o administrador incluiu fica como está (só a quantidade muda)
+        const avulsoDoAdmin = semCusto && it.existente && !it.peca_id;
+        const peca = avulsoDoAdmin
+          ? '<span class="suave pequeno">fora do catálogo</span>'
+          : UI.select('peca_id', opcoesPecas, it.peca_id ?? '');
+        return `
         <tr data-i="${i}">
-          <td class="peca">${UI.select('peca_id', opcoesPecas, it.peca_id ?? '')}</td>
-          <td><input name="descricao" type="text" maxlength="150" value="${esc(it.descricao || '')}" placeholder="Ex.: Teclado"></td>
+          <td class="peca">${peca}</td>
+          <td><input name="descricao" type="text" maxlength="150" value="${esc(it.descricao || '')}" placeholder="${semCusto ? 'Escolha a peça ao lado' : 'Ex.: Teclado'}"${semCusto ? ' readonly' : ''}></td>
           <td class="qtd"><input name="quantidade" type="number" min="1" step="1" value="${esc(it.quantidade ?? 1)}"></td>
-          <td class="custo"><input name="custo_unitario" type="number" min="0" step="0.01" value="${esc(it.custo_unitario ?? '')}" placeholder="0,00"></td>
+          ${semCusto ? '' : `<td class="custo"><input name="custo_unitario" type="number" min="0" step="0.01" value="${esc(it.custo_unitario ?? '')}" placeholder="0,00"></td>`}
           <td class="preco">–</td>
           <td><button type="button" class="btn-x" data-remover title="Remover peça" aria-label="Remover peça">✕</button></td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
       atualizarResumo();
     }
 
@@ -216,7 +233,13 @@
       const it = itens[tr.dataset.i];
       it.peca_id = ev.target.value ? Number(ev.target.value) : null;
       const p = pecaPorId.get(ev.target.value);
-      if (p) {
+      if (semCusto) {
+        // peça trocada: vale o preço atual do catálogo
+        it.existente = false;
+        it.descricao = p ? p.descricao : '';
+        it.preco_fixo = p ? p.preco_sugerido : null;
+        $('[name=descricao]', tr).value = it.descricao;
+      } else if (p) {
         it.descricao = p.descricao;
         if (p.ultimo_custo != null) it.custo_unitario = p.ultimo_custo;
         $('[name=descricao]', tr).value = it.descricao;
@@ -227,11 +250,11 @@
     $('#itens', el).addEventListener('click', (ev) => {
       if (!ev.target.closest('[data-remover]')) return;
       itens.splice(Number(ev.target.closest('tr').dataset.i), 1);
-      if (!itens.length) itens.push({ peca_id: null, descricao: '', quantidade: 1, custo_unitario: '' });
+      if (!itens.length) itens.push(itemVazio());
       renderItens();
     });
     $('#addItem', el).addEventListener('click', () => {
-      itens.push({ peca_id: null, descricao: '', quantidade: 1, custo_unitario: '' });
+      itens.push(itemVazio());
       renderItens();
       const linhas = $$('#itens tr', el);
       $('select', linhas[linhas.length - 1]).focus();
@@ -242,6 +265,7 @@
       const d = UI.dadosForm(form);
       return {
         itens: itens.filter((it) => it.peca_id || String(it.descricao || '').trim() || num(it.custo_unitario)),
+        // sem o campo de markup na tela (técnico), o cálculo usa o preço de cada peça
         markup: d.markup_pct, maoDeObra: d.mao_de_obra, taxa: d.taxa_cartao_pct,
         desconto: d.desconto_vista_pct, arredondar: d.arredondar
       };
@@ -250,19 +274,22 @@
     function atualizarResumo() {
       const c = UI.calcular({ ...valores(), itens });
       $$('#itens tr', el).forEach((tr, i) => {
-        $('.preco', tr).textContent = num(itens[i].custo_unitario) ? moeda(c.linhas[i].subtotal) : '–';
+        const temPreco = semCusto ? itens[i].preco_fixo != null : num(itens[i].custo_unitario);
+        $('.preco', tr).textContent = temPreco ? moeda(c.linhas[i].subtotal) : '–';
       });
       const linhas = [];
       const add = (rotulo, valor, classe = '', obs = '') =>
         linhas.push(`<dt class="${classe}">${rotulo}${obs ? `<small>${obs}</small>` : ''}</dt><dd class="${classe}">${valor}</dd>`);
-      add('Seu custo nas peças', moeda(c.custoPecas), 'interno', 'Não aparece para o cliente.');
-      add(`Peças para o cliente (+${pct(c.markup * 100)})`, moeda(c.precoPecas));
+      if (!semCusto) add('Seu custo nas peças', moeda(c.custoPecas), 'interno', 'Não aparece para o cliente.');
+      add(semCusto ? 'Peças' : `Peças para o cliente (+${pct(c.markup * 100)})`, moeda(c.precoPecas));
       add('Mão de obra', moeda(c.maoDeObraCliente), '', c.ajuste > 0 ? `inclui ${moeda(c.ajuste)} do arredondamento` : '');
       add('Total do orçamento', moeda(c.total), 'destaque');
       if (c.desconto > 0) add(`À vista (−${pct(c.desconto * 100)})`, moeda(c.aVista));
       if (c.taxa > 0) add('No cartão (repassando a taxa)', moeda(c.cartao), '', `taxa de ${pct(c.taxa * 100)}`);
-      add('Lucro nas peças', moeda(c.lucroPecas), 'interno', `margem de ${pct(c.margemPecas * 100)} sobre o preço das peças`);
-      add('Lucro total', moeda(c.lucroTotal), 'interno');
+      if (!semCusto) {
+        add('Lucro nas peças', moeda(c.lucroPecas), 'interno', `margem de ${pct(c.margemPecas * 100)} sobre o preço das peças`);
+        add('Lucro total', moeda(c.lucroTotal), 'interno');
+      }
       $('#resumo', el).innerHTML = linhas.join('');
     }
     form.addEventListener('input', (ev) => { if (!ev.target.closest('#itens')) atualizarResumo(); });
@@ -278,7 +305,7 @@
         equipamento_id: d.equipamento_id ? Number(d.equipamento_id) : null,
         equipamento: d.equipamento,
         defeito: d.defeito,
-        markup_pct: d.markup_pct ?? 0,
+        markup_pct: semCusto ? 0 : (d.markup_pct ?? 0), // técnico: a API usa a margem padrão
         mao_de_obra: d.mao_de_obra ?? 0,
         taxa_cartao_pct: d.taxa_cartao_pct ?? 0,
         desconto_vista_pct: d.desconto_vista_pct ?? 0,
@@ -288,9 +315,13 @@
           peca_id: it.peca_id || null,
           descricao: String(it.descricao || '').trim() || null,
           quantidade: Math.max(1, Math.round(num(it.quantidade)) || 1),
-          custo_unitario: it.custo_unitario === '' || it.custo_unitario == null ? null : num(it.custo_unitario)
+          custo_unitario: semCusto || it.custo_unitario === '' || it.custo_unitario == null ? null : num(it.custo_unitario)
         }))
       };
+      if (semCusto && valores().itens.some((it) => !it.peca_id && !it.existente)) {
+        UI.toast('Escolha cada peça pelo catálogo.', 'erro');
+        return;
+      }
       if (!corpo.cliente_id) {
         UI.toast('Escolha o cliente.', 'erro');
         selCliente.focus();
