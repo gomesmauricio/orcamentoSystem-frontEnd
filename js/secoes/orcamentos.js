@@ -105,7 +105,8 @@
       cliente_id: osOrigem ? osOrigem.cliente_id : (clienteInicial ? Number(clienteInicial) : ''),
       equipamento_id: osOrigem ? osOrigem.equipamento_id : null,
       equipamento: osOrigem ? [osOrigem.equip_marca, osOrigem.equip_modelo].filter(Boolean).join(' ') : '',
-      defeito: osOrigem ? osOrigem.defeito_relatado : '',
+      // com laudo, o orçamento descreve o problema encontrado pelo técnico
+      defeito: osOrigem ? (osOrigem.problema_encontrado || osOrigem.defeito_relatado) : '',
       markup_pct: cfg.markup_padrao,
       mao_de_obra: cfg.mao_de_obra_padrao,
       taxa_cartao_pct: cfg.taxa_cartao_padrao,

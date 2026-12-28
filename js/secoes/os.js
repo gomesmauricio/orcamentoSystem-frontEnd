@@ -291,6 +291,9 @@
     const finalizada = FINALIZADAS.includes(os.status);
     const proximas = (PROXIMAS[os.status] || []).filter((s) => !(FINALIZADAS.includes(os.status) && !App.pode('ADMIN')));
     const podeOrcar = App.pode('ADMIN', 'TECNICO') && !finalizada;
+    // laudo: técnico e administrador (em OS entregue ou cancelada, só o administrador)
+    const podeLaudo = App.pode('ADMIN') || (App.pode('TECNICO') && !finalizada);
+    const temLaudo = Boolean(os.problema_encontrado || os.solucao);
     const linha = (rotulo, valor) => valor ? `<dt>${rotulo}</dt><dd>${esc(valor)}</dd>` : '';
 
     el.innerHTML = `
@@ -348,6 +351,17 @@
           ${linha('Observações', os.observacoes)}
           ${os.entregue_em ? `<dt>Entregue em</dt><dd>${UI.dataHora(os.entregue_em)}</dd>` : ''}
         </dl>
+      </section>
+
+      <section class="card dados">
+        <div class="card-head"><h2>Laudo técnico</h2>
+          ${podeLaudo ? `<button type="button" class="btn${temLaudo ? ' ghost' : ''} mini" id="btnLaudo">${temLaudo ? '✏️ Editar laudo' : '🩺 Registrar laudo'}</button>` : ''}</div>
+        ${temLaudo ? `
+        <dl>
+          ${linha('Problema encontrado', os.problema_encontrado)}
+          ${linha('Solução', os.solucao)}
+          <dt>Laudo por</dt><dd>${esc(os.tecnico_nome || '–')} · ${UI.dataHora(os.laudo_em)}</dd>
+        </dl>` : `<p class="suave">${podeLaudo ? 'Depois de analisar o equipamento, registre o problema encontrado e a solução.' : 'O técnico ainda não registrou o laudo.'}</p>`}
       </section>
 
       <section class="card">
@@ -426,7 +440,34 @@
     }
 
     $$('[data-etapa]', el).forEach((b) => b.addEventListener('click', () => mudarEtapa(os, b.dataset.etapa)));
+    const btnLaudo = $('#btnLaudo', el);
+    if (btnLaudo) btnLaudo.addEventListener('click', () => abrirLaudo(os, podeOrcar));
     $('#btnImprimir', el).addEventListener('click', () => { montarComprovante(os, cfg); window.print(); });
+  }
+
+  function abrirLaudo(os, podeOrcar) {
+    const semOrcamento = !os.orcamentos.length;
+    UI.formulario({
+      titulo: 'Laudo técnico · ' + os.numero,
+      corpo: `
+        ${os.defeito_relatado ? `<p class="suave pequeno"><strong>Defeito relatado pelo cliente:</strong> ${esc(os.defeito_relatado)}</p>` : ''}
+        ${UI.campo('Problema encontrado', `<textarea name="problema_encontrado" maxlength="4000" rows="4" placeholder="Ex.: conector de carga com solda fria; bateria estufada">${esc(os.problema_encontrado || '')}</textarea>`, 'full')}
+        ${UI.campo('Solução', `<textarea name="solucao" maxlength="4000" rows="4" placeholder="Ex.: ressoldar o conector e trocar a bateria">${esc(os.solucao || '')}</textarea>`, 'full')}
+        ${podeOrcar && semOrcamento ? '<label class="check"><input type="checkbox" name="criar_orcamento" checked> Criar o orçamento em seguida</label>' : ''}`,
+      botoes: '<button type="submit" class="btn">Salvar laudo</button>',
+      classe: 'largo'
+    }, async (d) => {
+      if (!String(d.problema_encontrado || '').trim() && !String(d.solucao || '').trim()) {
+        throw new Error('Escreva o problema encontrado ou a solução.');
+      }
+      await Api.patch(`/api/os/${os.id}/laudo`, { problema_encontrado: d.problema_encontrado, solucao: d.solucao });
+      UI.toast('Laudo registrado.');
+      if (d.criar_orcamento) {
+        location.hash = '#/orcamentos/da-os/' + os.id;
+      } else {
+        App.rotear();
+      }
+    });
   }
 
   function mudarEtapa(os, para) {
@@ -506,6 +547,13 @@
         ${linha('Observações', os.observacoes)}
         ${os.fotos.length ? `<p>${os.fotos.length} foto(s) do estado do aparelho registradas no sistema.</p>` : ''}
       </div>
+      ${os.problema_encontrado || os.solucao ? `
+      <div class="doc-cliente">
+        <h3>Laudo técnico</h3>
+        ${linha('Problema encontrado', os.problema_encontrado)}
+        ${linha('Solução', os.solucao)}
+        ${os.tecnico_nome ? `<p><strong>Técnico:</strong> ${esc(os.tecnico_nome)} · ${UI.dataHora(os.laudo_em)}</p>` : ''}
+      </div>` : ''}
       <p class="doc-obs">O cliente declara que as informações acima conferem com o equipamento entregue.
         Guarde este comprovante: ele é necessário para retirar o equipamento.</p>
       <div class="doc-ass">
