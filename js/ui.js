@@ -51,6 +51,11 @@ const UI = (() => {
   };
 
   const badge = (st) => `<span class="badge st-${esc(st)}">${esc(STATUS[st] || st)}</span>`;
+  const STATUS_OS = {
+    aberta: 'Aberta', em_analise: 'Em análise', aguardando_aprovacao: 'Aguardando aprovação',
+    em_reparo: 'Em reparo', pronta: 'Pronta para retirada', entregue: 'Entregue', cancelada: 'Cancelada'
+  };
+  const badgeOs = (st) => `<span class="badge os-${esc(st)}">${esc(STATUS_OS[st] || st)}</span>`;
 
   // ---------------------------------------------------------------- campos
 
@@ -313,7 +318,7 @@ const UI = (() => {
 
   return {
     $, $$, esc, num, r2, moeda, pct, data, dataHora, mes, hojeIso,
-    STATUS, PERFIS, FORMAS, CATEGORIAS, badge,
+    STATUS, PERFIS, FORMAS, CATEGORIAS, badge, STATUS_OS, badgeOs,
     input, select, campo, check, dadosForm, tabela, baixarCSV,
     toast, erro, modal, formulario, confirmar,
     calcular, gerarSenha, copiar, debounce

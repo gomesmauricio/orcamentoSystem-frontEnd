@@ -18,7 +18,7 @@ js/ui.js            formatação, tabelas, janelas, cálculo
 js/app.js           menu, rotas e permissões de tela
 js/login.js
 js/cadastro.js
-js/secoes/          uma tela por arquivo: painel, orçamentos, clientes,
+js/secoes/          uma tela por arquivo: painel, ordens de serviço, orçamentos, clientes,
                     peças, relatórios, usuários, configurações, minha conta,
                     assinatura (planos da Kiwify) e empresas (super admin)
 ```

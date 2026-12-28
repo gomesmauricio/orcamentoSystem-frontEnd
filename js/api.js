@@ -73,6 +73,18 @@ const Api = (() => {
     return s ? url + '?' + s : url;
   }
 
+  /** Baixa uma imagem protegida (precisa do login) e devolve um endereço local (blob:). */
+  async function imagem(caminho) {
+    const s = sessao();
+    const resp = await fetch(montarUrl(caminho), {
+      headers: s ? { Authorization: 'Bearer ' + s.token } : {},
+      credentials: 'omit'
+    });
+    if (resp.status === 401) { sair('expirada'); throw new ApiErro(401, 'Sessão expirada.'); }
+    if (!resp.ok) throw new ApiErro(resp.status, 'Imagem não encontrada.');
+    return URL.createObjectURL(await resp.blob());
+  }
+
   async function requisicao(metodo, caminho, corpo, params) {
     const publica = ['/api/auth/login', '/api/auth/cadastro', '/api/auth/esqueci-senha',
       '/api/auth/redefinir-senha', '/api/auth/redefinir-senha/verificar'].includes(caminho);
@@ -128,6 +140,7 @@ const Api = (() => {
     post: (caminho, corpo) => requisicao('POST', caminho, corpo ?? {}),
     put: (caminho, corpo) => requisicao('PUT', caminho, corpo ?? {}),
     patch: (caminho, corpo) => requisicao('PATCH', caminho, corpo ?? {}),
+    imagem,
     del: (caminho) => requisicao('DELETE', caminho)
   };
 })();

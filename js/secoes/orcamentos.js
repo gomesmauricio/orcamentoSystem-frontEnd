@@ -17,6 +17,7 @@
     icone: '🧾',
     async render(el, [acao, arg]) {
       if (acao === 'novo') return editor(el, null, arg);
+      if (acao === 'da-os') return editor(el, null, null, arg);
       if (acao === 'editar') return editor(el, arg);
       if (acao === 'ver') return ver(el, arg);
       return lista(el, acao === 'status' ? arg : '');
@@ -74,16 +75,17 @@
 
   // ================================================================ editor
 
-  async function editor(el, id, clienteInicial) {
+  async function editor(el, id, clienteInicial, osId) {
     if (!App.pode('ADMIN', 'TECNICO')) {
       location.hash = '#/orcamentos';
       return;
     }
-    const [cfg, clientes, catalogo, atual] = await Promise.all([
+    const [cfg, clientes, catalogo, atual, osOrigem] = await Promise.all([
       App.carregarConfig(),
       Api.get('/api/clientes'),
       Api.get('/api/pecas', { somente_ativas: true }),
-      id ? Api.get('/api/orcamentos/' + id) : Promise.resolve(null)
+      id ? Api.get('/api/orcamentos/' + id) : Promise.resolve(null),
+      osId ? Api.get('/api/os/' + osId) : Promise.resolve(null)
     ]);
     const pecaPorId = new Map(catalogo.map((p) => [String(p.id), p]));
     // técnico: monta pelo catálogo, vendo só o preço ao cliente (sem custo nem margem)
@@ -99,7 +101,11 @@
     if (!itens.length) itens.push(itemVazio());
 
     const v = atual || {
-      cliente_id: clienteInicial ? Number(clienteInicial) : '',
+      // orçamento da OS: cliente, equipamento e defeito vêm dela
+      cliente_id: osOrigem ? osOrigem.cliente_id : (clienteInicial ? Number(clienteInicial) : ''),
+      equipamento_id: osOrigem ? osOrigem.equipamento_id : null,
+      equipamento: osOrigem ? [osOrigem.equip_marca, osOrigem.equip_modelo].filter(Boolean).join(' ') : '',
+      defeito: osOrigem ? osOrigem.defeito_relatado : '',
       markup_pct: cfg.markup_padrao,
       mao_de_obra: cfg.mao_de_obra_padrao,
       taxa_cartao_pct: cfg.taxa_cartao_padrao,
@@ -117,8 +123,8 @@
         ...catalogo.map((p) => [p.id, p.descricao + (p.ultimo_custo != null ? ' · ' + moeda(p.ultimo_custo) : '')])];
 
     el.innerHTML = `
-      <a class="voltar" href="${id ? '#/orcamentos/ver/' + esc(id) : '#/orcamentos'}">← Voltar</a>
-      <div class="cab-secao"><h1>${id ? 'Editar orçamento ' + esc(atual.numero) : 'Novo orçamento'}</h1></div>
+      <a class="voltar" href="${id ? '#/orcamentos/ver/' + esc(id) : (osOrigem ? '#/os/ver/' + esc(osOrigem.id) : '#/orcamentos')}">← Voltar</a>
+      <div class="cab-secao"><h1>${id ? 'Editar orçamento ' + esc(atual.numero) : 'Novo orçamento'}${osOrigem ? ` <span class="suave">da ${esc(osOrigem.numero)}</span>` : ''}</h1></div>
       <form id="formOrc" novalidate>
         <section class="card">
           <h2>Cliente e equipamento</h2>
@@ -168,6 +174,7 @@
 
     const form = $('#formOrc', el);
     const selCliente = $('[name=cliente_id]', form);
+    if (osOrigem) selCliente.disabled = true; // o cliente do orçamento é o da OS
     const selEquip = $('[name=equipamento_id]', form);
     const txtEquip = $('[name=equipamento]', form);
     let equipamentos = [];
@@ -301,7 +308,7 @@
       ev.preventDefault();
       const d = UI.dadosForm(form);
       const corpo = {
-        cliente_id: d.cliente_id ? Number(d.cliente_id) : null,
+        cliente_id: osOrigem ? osOrigem.cliente_id : (d.cliente_id ? Number(d.cliente_id) : null),
         equipamento_id: d.equipamento_id ? Number(d.equipamento_id) : null,
         equipamento: d.equipamento,
         defeito: d.defeito,
@@ -311,6 +318,7 @@
         desconto_vista_pct: d.desconto_vista_pct ?? 0,
         arredondar: d.arredondar,
         observacoes_internas: d.observacoes_internas,
+        ordem_servico_id: osOrigem ? osOrigem.id : null,
         itens: valores().itens.map((it) => ({
           peca_id: it.peca_id || null,
           descricao: String(it.descricao || '').trim() || null,
@@ -403,6 +411,7 @@
           <h2>Informações</h2>
           <dl>
             <dt>Criado em</dt><dd>${UI.dataHora(o.criado_em)}${o.criado_por_nome ? ' por ' + esc(o.criado_por_nome) : ''}</dd>
+            ${o.ordem_servico_id ? `<dt>Ordem de serviço</dt><dd><a href="#/os/ver/${o.ordem_servico_id}">${esc(o.ordem_servico_numero || 'ver OS')}</a></dd>` : ''}
             <dt>Válido até</dt><dd>${UI.data(o.validade_ate)}</dd>
             <dt>Garantia</dt><dd>${esc(o.garantia_dias ?? '–')} dias</dd>
             ${o.aprovado_em ? `<dt>Aprovado em</dt><dd>${UI.dataHora(o.aprovado_em)}</dd>` : ''}

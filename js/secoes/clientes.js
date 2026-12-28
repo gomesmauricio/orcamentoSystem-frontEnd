@@ -77,12 +77,15 @@ const Clientes = (() => {
         titulo: eq ? 'Editar equipamento' : 'Novo equipamento',
         corpo: `
           <div class="grid">
-            ${UI.campo('Tipo', UI.input('tipo', eq?.tipo || 'Notebook', 'type="text" maxlength="30"'))}
-            ${UI.campo('Marca', UI.input('marca', eq?.marca, 'type="text" maxlength="40" placeholder="Dell, Lenovo, Acer…"'))}
+            ${UI.campo('Tipo', UI.input('tipo', eq ? eq.tipo : 'Notebook', 'type="text" maxlength="30" placeholder="Notebook, celular, tablet…"'))}
+            ${UI.campo('Fabricante', UI.input('marca', eq?.marca, 'type="text" maxlength="40" placeholder="Dell, Lenovo, Acer…"'))}
             ${UI.campo('Modelo', UI.input('modelo', eq?.modelo, 'type="text" maxlength="80" placeholder="Inspiron 3437"'))}
             ${UI.campo('Nº de série / Service Tag', UI.input('numero_serie', eq?.numero_serie, 'type="text" maxlength="60"'))}
-            ${UI.campo('Observações (estado, acessórios deixados…)', `<textarea name="observacoes" maxlength="2000">${esc(eq?.observacoes || '')}</textarea>`, 'full')}
-          </div>`
+            ${UI.campo('Nº da nota fiscal', UI.input('nota_fiscal', eq?.nota_fiscal, 'type="text" maxlength="60"'))}
+            ${UI.campo('Características', `<textarea name="caracteristicas" maxlength="2000" placeholder="Cor, processador, memória, armazenamento…">${esc(eq?.caracteristicas || '')}</textarea>`, 'full')}
+            ${UI.campo('Observações', `<textarea name="observacoes" maxlength="2000">${esc(eq?.observacoes || '')}</textarea>`, 'full')}
+          </div>
+          <p class="suave pequeno">Nenhum campo é obrigatório.</p>`
       }, async (d) => {
         salvo = eq ? await Api.put('/api/equipamentos/' + eq.id, d) : await Api.post(`/api/clientes/${clienteId}/equipamentos`, d);
         UI.toast('Equipamento salvo.');
@@ -169,9 +172,10 @@ const Clientes = (() => {
 
     const podeExcluirEquip = App.pode('ADMIN', 'TECNICO');
     const colEquip = [
-      { titulo: 'Equipamento', render: (e) => esc([e.tipo, e.marca, e.modelo].filter(Boolean).join(' ')) },
+      { titulo: 'Equipamento', render: (e) => esc([e.tipo, e.marca, e.modelo].filter(Boolean).join(' ') || 'Sem identificação') },
       { titulo: 'Nº de série', campo: 'numero_serie' },
-      { titulo: 'Observações', campo: 'observacoes' },
+      { titulo: 'Nota fiscal', campo: 'nota_fiscal' },
+      { titulo: 'Características', campo: 'caracteristicas' },
       { titulo: '', render: (e) => `<button type="button" class="btn ghost mini" data-editar-eq="${e.id}">Editar</button>`
         + (podeExcluirEquip ? ` <button type="button" class="btn ghost perigo mini" data-excluir-eq="${e.id}">Excluir</button>` : '') }
     ];
@@ -181,7 +185,8 @@ const Clientes = (() => {
       <div class="cab-secao">
         <h1>${esc(c.nome)} ${c.ativo ? '' : '<span class="tag">inativo</span>'}</h1>
         <div class="acoes">
-          ${App.pode('ADMIN', 'TECNICO') ? `<a class="btn" href="#/orcamentos/novo/${c.id}">+ Novo orçamento</a>` : ''}
+          <a class="btn" href="#/os/nova/${c.id}">+ Abrir OS</a>
+          ${App.pode('ADMIN', 'TECNICO') ? `<a class="btn ghost" href="#/orcamentos/novo/${c.id}">+ Orçamento avulso</a>` : ''}
           <button type="button" class="btn ghost" id="editar">✏️ Editar</button>
           ${App.pode('ADMIN') ? '<button type="button" class="btn ghost perigo" id="excluir">Excluir</button>' : ''}
         </div>
@@ -203,9 +208,22 @@ const Clientes = (() => {
         ${UI.tabela(colEquip, c.equipamentos, { vazio: 'Nenhum equipamento cadastrado.' })}
       </section>
       <section class="card">
+        <h2>Ordens de serviço</h2>
+        <div id="osCliente"><p class="carregando">Carregando…</p></div>
+      </section>
+      <section class="card">
         <h2>Orçamentos (${c.orcamentos.length})</h2>
         ${UI.tabela(colOrc, c.orcamentos, { link: (l) => '#/orcamentos/ver/' + l.id, vazio: 'Nenhum orçamento para este cliente.' })}
       </section>`;
+
+    Api.get('/api/os', { cliente_id: c.id, status: '' }).then((lista) => {
+      $('#osCliente', el).innerHTML = UI.tabela([
+        { titulo: 'Nº', campo: 'numero' },
+        { titulo: 'Entrada', campo: 'criado_em', tipo: 'data' },
+        { titulo: 'Equipamento', campo: 'equipamento' },
+        { titulo: 'Etapa', render: (l) => UI.badgeOs(l.status) }
+      ], lista, { link: (l) => '#/os/ver/' + l.id, vazio: 'Nenhuma ordem de serviço para este cliente.' });
+    }).catch((e) => { $('#osCliente', el).innerHTML = `<p class="vazio">${esc(e.message)}</p>`; });
 
     $('#editar', el).addEventListener('click', async () => { if (await Clientes.abrirForm(c)) App.rotear(); });
     $('#novoEq', el).addEventListener('click', async () => { if (await Clientes.abrirFormEquipamento(c.id)) App.rotear(); });

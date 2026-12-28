@@ -164,6 +164,30 @@ table.itens { min-width: 720px; }
 .st-concluido { background: #dcf5e4; color: #146c34; }
 .st-recusado { background: #fde4e1; color: #a23a1f; }
 .st-cancelado { background: #eceef2; color: #555e6e; }
+/* etapas da ordem de serviço */
+.os-aberta { background: #e0ecff; color: #1f4fa0; }
+.os-em_analise { background: #ede4ff; color: #5b33a8; }
+.os-aguardando_aprovacao { background: #fff1d6; color: #8a5a00; }
+.os-em_reparo { background: #ffe6d1; color: #9a4a00; }
+.os-pronta { background: #dcf5e4; color: #146c34; }
+.os-entregue { background: #d4ece6; color: #0f5c4b; }
+.os-cancelada { background: #eceef2; color: #555e6e; }
+/* equipamentos do cliente na OS */
+.equip-lista { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.equip-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px;
+  border: 1px solid var(--borda); border-radius: 8px; background: #fff; cursor: pointer; text-align: left; font: inherit; }
+.equip-item:hover, .equip-item.ativo { border-color: var(--primaria); box-shadow: 0 0 0 2px var(--primaria-clara); }
+/* fotos */
+.fotos-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+.foto { position: relative; margin: 0; border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; background: #f4f6fa; }
+.foto img { display: block; width: 100%; height: 130px; object-fit: cover; cursor: zoom-in; }
+.foto figcaption { padding: 4px 8px; font-size: .8rem; }
+.foto .btn-x { position: absolute; top: 4px; right: 4px; background: rgba(255,255,255,.9); border-radius: 50%; }
+.foto-carregando { height: 130px; display: flex; align-items: center; justify-content: center; color: var(--suave); }
+.foto-ampliada { display: block; max-width: 100%; max-height: 75vh; margin: 0 auto; }
+.historico { list-style: none; padding: 0; margin: 0; }
+.historico li { padding: 8px 0; border-bottom: 1px solid var(--borda); }
+.historico li:last-child { border-bottom: 0; }
 .tag { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: .75rem; font-weight: 600; background: #eceef2; color: #444c5a; }
 .tag.alerta { background: #fde4e1; color: #a23a1f; }
 .tag.ok { background: #dcf5e4; color: #146c34; }
@@ -248,6 +272,7 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
   .doc-tab tfoot td { font-weight: 700; font-size: 13pt; border-bottom: 2px solid #000; }
   .doc-pag p { margin: 3px 0; }
   .doc-obs { margin-top: 18px; font-size: 10pt; }
+  .doc-cliente h3 { margin: 0 0 4px; font-size: 12pt; border-bottom: 1px solid #999; }
   .doc-ass { margin-top: 50px; display: flex; justify-content: space-between; gap: 40px; }
   .doc-ass div { flex: 1; border-top: 1px solid #000; text-align: center; padding-top: 4px; font-size: 10pt; }
 }
