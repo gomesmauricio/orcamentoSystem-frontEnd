@@ -22,6 +22,8 @@ App.registrar('assinatura', {
       ? `<a class="btn ${classe}" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(texto)}</a>`
       : '';
     const algumLink = planos.mensal || planos.anual;
+    const P = window.PRECOS || { mensal: 49.9, anual: 499 };
+    const preco = (v) => esc(v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
 
     el.innerHTML = `
       <div class="cab-secao"><h1>Assinatura</h1></div>
@@ -41,13 +43,15 @@ App.registrar('assinatura', {
           ${planos.mensal ? `
           <div class="plano">
             <h3>Mensal</h3>
+            <p class="plano-valor">${preco(P.mensal)}<small>/mês</small></p>
             <p class="suave">Renova todo mês. Cancele quando quiser.</p>
             ${botao(planos.mensal, 'Assinar plano mensal', '')}
           </div>` : ''}
           ${planos.anual ? `
           <div class="plano destaque">
             <h3>Anual</h3>
-            <p class="suave">Um pagamento por ano, com desconto em relação ao mensal.</p>
+            <p class="plano-valor">${preco(P.anual)}<small>/ano</small></p>
+            <p class="suave">Equivale a ${preco(Math.floor(P.anual / 12 * 100) / 100)}/mês: economia de ${preco(P.mensal * 12 - P.anual)} em relação ao mensal.</p>
             ${botao(planos.anual, 'Assinar plano anual', '')}
           </div>` : ''}
         </div>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:8080 http://127.0.0.1:8080; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Planos do OrçaTec: orçamentos, ordens de serviço, clientes e peças para assistências técnicas. Teste grátis por 14 dias, sem cartão.">
+  <title>Planos e preços – OrçaTec</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="pagina-planos">
+  <header class="planos-topo">
+    <a class="auth-marca" href="planos.html" aria-label="OrçaTec">
+      <img src="img/logo-orcatec.svg" alt="" width="40" height="40">
+      <span class="marca-nome">Orça<span>Tec</span></span>
+    </a>
+    <nav class="planos-nav">
+      <a href="login.html">Entrar</a>
+      <a class="btn amarelo" href="cadastro.html">Testar grátis</a>
+    </nav>
+  </header>
+
+  <section class="planos-hero">
+    <h1>Planos simples, sem surpresa</h1>
+    <p>Orçamentos, ordens de serviço, clientes e peças da sua assistência técnica num lugar só.
+      Comece com <strong><span data-dias>14</span> dias grátis</strong>, sem cartão de crédito.</p>
+  </section>
+
+  <main class="planos-conteudo">
+    <div class="planos-cards">
+      <article class="plano-card">
+        <h2>Mensal</h2>
+        <p class="plano-preco"><span data-preco="mensal">R$ 49,90</span><small>/mês</small></p>
+        <p class="plano-detalhe">Renova todo mês. Cancele quando quiser.</p>
+        <a class="btn largo" href="cadastro.html">Começar teste grátis</a>
+        <a class="assinar-direto" data-link="mensal" href="#" hidden>ou assinar agora</a>
+      </article>
+
+      <article class="plano-card destaque">
+        <span class="plano-selo">2 meses grátis</span>
+        <h2>Anual</h2>
+        <p class="plano-preco"><span data-preco="anual">R$ 499,00</span><small>/ano</small></p>
+        <p class="plano-detalhe">Equivale a <strong data-equivale>R$ 41,58/mês</strong>.
+          Você economiza <strong data-economia>R$ 99,80</strong> em relação ao mensal.</p>
+        <a class="btn largo amarelo" href="cadastro.html">Começar teste grátis</a>
+        <a class="assinar-direto" data-link="anual" href="#" hidden>ou assinar agora</a>
+      </article>
+    </div>
+    <p class="planos-nota">Os dois planos têm <strong>todas as funções</strong>. A diferença é só a forma de pagamento.</p>
+
+    <section class="planos-bloco">
+      <h2>Tudo o que está incluído</h2>
+      <ul class="lista-recursos">
+        <li><strong>Orçamentos profissionais</strong> com peças, mão de obra e margem, prontos para imprimir ou enviar ao cliente.</li>
+        <li><strong>Ordens de serviço</strong> com fotos do equipamento, estado físico, acessórios e comprovante de entrada.</li>
+        <li><strong>Laudo técnico</strong>: o técnico registra o problema encontrado e a solução, e o orçamento já nasce dele.</li>
+        <li><strong>Cadastro de clientes</strong> com os equipamentos de cada um e todo o histórico de atendimentos.</li>
+        <li><strong>Catálogo de peças e fornecedores</strong> com histórico de custos.</li>
+        <li><strong>Relatórios</strong> de faturamento, lucro, peças mais usadas e o mês de cada técnico.</li>
+        <li><strong>Equipe com perfis</strong>: administrador, técnico e atendente, cada um vendo só o que precisa.
+          O técnico, por exemplo, não vê custos nem lucro.</li>
+        <li><strong>Importação de planilhas</strong> (Excel ou CSV) para trazer clientes, peças e histórico do sistema que você usa hoje.</li>
+        <li><strong>Acesso pelo navegador</strong>, no computador ou no celular, sem instalar nada.</li>
+      </ul>
+    </section>
+
+    <section class="planos-bloco">
+      <h2>Como funciona</h2>
+      <ol class="passos-planos">
+        <li><strong>Crie sua conta</strong> em menos de 2 minutos e use tudo por <span data-dias>14</span> dias, sem cartão.</li>
+        <li><strong>Gostou? Assine</strong> pelo menu <em>Assinatura</em> dentro do sistema. Os dias de teste que faltam não se perdem.</li>
+        <li><strong>A liberação é automática</strong> em alguns minutos depois do pagamento.</li>
+      </ol>
+    </section>
+
+    <section class="planos-bloco">
+      <h2>Perguntas frequentes</h2>
+      <details>
+        <summary>Preciso de cartão de crédito para testar?</summary>
+        <p>Não. O teste é grátis e não pede nenhum dado de pagamento.</p>
+      </details>
+      <details>
+        <summary>O que acontece quando o teste acaba?</summary>
+        <p>O acesso fica bloqueado até você assinar. Seus dados continuam guardados: assinando, você volta de onde parou.</p>
+      </details>
+      <details>
+        <summary>Posso cancelar quando quiser?</summary>
+        <p>Sim. A cobrança é feita pela Kiwify e você cancela por lá, sem multa. Depois de cancelar, continua usando o
+          sistema até o fim do período já pago.</p>
+      </details>
+      <details>
+        <summary>Quais as formas de pagamento?</summary>
+        <p>O pagamento é feito no checkout seguro da Kiwify, com as opções que aparecem na hora da compra.</p>
+      </details>
+      <details>
+        <summary>Posso assinar sem fazer o teste?</summary>
+        <p>Pode. Use "ou assinar agora" no plano escolhido e depois crie a conta com <strong>o mesmo e-mail</strong> usado
+          no pagamento: é por ele que o sistema reconhece a assinatura e libera o acesso.</p>
+      </details>
+      <details>
+        <summary>Quantas pessoas da equipe podem usar?</summary>
+        <p>Você cadastra quantos usuários precisar: administradores, técnicos e atendentes, todos no mesmo plano.</p>
+      </details>
+      <details>
+        <summary>Já uso outro sistema ou planilha. Perco meus dados?</summary>
+        <p>Não. A tela <em>Importar dados</em> traz clientes, peças, fornecedores e o histórico de serviços de uma planilha
+          Excel ou de um arquivo CSV exportado do seu sistema atual.</p>
+      </details>
+      <p class="suave" id="suporte" hidden></p>
+    </section>
+
+    <section class="planos-cta">
+      <h2>Comece hoje, sem compromisso</h2>
+      <p><span data-dias>14</span> dias grátis com todas as funções.</p>
+      <a class="btn amarelo" href="cadastro.html">Criar conta grátis</a>
+    </section>
+  </main>
+
+  <footer class="planos-rodape">© OrçaTec · <a href="termos.html">Termos de uso</a> · <a href="login.html">Entrar</a></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/precos.js"></script>
+  <script src="js/planos.js"></script>
+</body>
+</html>

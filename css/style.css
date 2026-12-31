@@ -370,3 +370,59 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 .carregando { display: flex; align-items: center; gap: 10px; }
 .carregando::before { content: ""; width: 18px; height: 18px; flex: none; border: 3px solid rgba(31,95,191,.2);
   border-top-color: var(--primaria); border-right-color: #fbbf24; border-radius: 50%; animation: girar .8s linear infinite; }
+
+/* ---------------- Página pública de planos ---------------- */
+.pagina-planos { background: var(--bg); }
+.planos-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px clamp(16px, 5vw, 56px);
+  background: #0d2a5c; }
+.planos-topo .marca-nome { font-size: 1.5rem; }
+.planos-topo .auth-marca img { width: 40px; height: 40px; border-radius: 10px; }
+.planos-nav { display: flex; align-items: center; gap: 16px; }
+.planos-nav > a:not(.btn) { color: #fff; font-weight: 600; text-decoration: none; }
+.btn.amarelo { background: #fbbf24; border-color: #fbbf24; color: #0d2a5c; font-weight: 700; }
+.btn.amarelo:hover { background: #f59e0b; border-color: #f59e0b; }
+.planos-hero { text-align: center; color: #fff; padding: 48px 20px 130px;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255,255,255,.16), rgba(255,255,255,0) 55%),
+    linear-gradient(135deg, #0d2a5c, var(--primaria)); }
+.planos-hero h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin: 0 0 12px; letter-spacing: -.02em; }
+.planos-hero p { max-width: 640px; margin: 0 auto; font-size: 1.08rem; color: rgba(255,255,255,.9); line-height: 1.5; }
+.planos-conteudo { max-width: 960px; margin: -100px auto 0; padding: 0 16px 40px; }
+.planos-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+.plano-card { position: relative; background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 28px 26px;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 36px rgba(13,42,92,.14); }
+.plano-card.destaque { border: 2px solid #fbbf24; }
+.plano-card h2 { margin: 0; font-size: 1.2rem; color: #0d2a5c; }
+.plano-selo { position: absolute; top: -13px; right: 20px; background: #fbbf24; color: #0d2a5c; font-weight: 800;
+  font-size: .8rem; padding: 4px 12px; border-radius: 20px; }
+.plano-selo[hidden] { display: none; }
+.plano-preco { margin: 4px 0 0; font-size: 2.3rem; font-weight: 800; color: #0d2a5c; letter-spacing: -.02em; }
+.plano-preco small { font-size: 1rem; font-weight: 600; color: var(--suave); margin-left: 4px; }
+.plano-detalhe { margin: 0 0 8px; color: var(--suave); line-height: 1.45; min-height: 2.9em; }
+.btn.largo { display: block; text-align: center; padding: 12px; }
+.assinar-direto { text-align: center; font-size: .9rem; font-weight: 600; color: var(--primaria); }
+.assinar-direto[hidden] { display: none; }
+.planos-nota { text-align: center; color: var(--suave); margin: 18px 0 8px; }
+.planos-bloco { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 24px 26px; margin-top: 22px; }
+.planos-bloco h2 { margin: 0 0 14px; font-size: 1.25rem; color: #0d2a5c; }
+.lista-recursos { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.lista-recursos li { position: relative; padding-left: 32px; line-height: 1.45; }
+.lista-recursos li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  background: #fbbf24; color: #0d2a5c; font-weight: 800; font-size: .8rem; display: grid; place-items: center; }
+.passos-planos { margin: 0; padding-left: 22px; display: grid; gap: 10px; line-height: 1.45; }
+.planos-bloco details { border-top: 1px solid var(--linha); padding: 12px 0; }
+.planos-bloco details:first-of-type { border-top: none; }
+.planos-bloco summary { cursor: pointer; font-weight: 700; }
+.planos-bloco details p { margin: 8px 0 0; color: var(--suave); line-height: 1.5; }
+.planos-cta { text-align: center; margin-top: 22px; padding: 34px 20px; border-radius: 16px; color: #fff;
+  background: linear-gradient(135deg, #0d2a5c, var(--primaria)); }
+.planos-cta h2 { margin: 0 0 6px; }
+.planos-cta p { margin: 0 0 18px; color: rgba(255,255,255,.88); }
+.planos-rodape { text-align: center; color: var(--suave); font-size: .85rem; padding: 10px 16px 30px; }
+@media (max-width: 520px) {
+  .planos-nav > a:not(.btn) { display: none; }
+  .planos-bloco { padding: 20px 18px; }
+}
+.link-planos { flex-basis: 100%; text-align: center; }
+.plano-valor { margin: 0; font-size: 1.6rem; font-weight: 800; color: #0d2a5c; }
+.plano-valor small { font-size: .9rem; font-weight: 600; color: var(--suave); margin-left: 3px; }
