@@ -111,10 +111,54 @@ const Clientes = (() => {
     }
   });
 
+  /** Todos os clientes em CSV (abre no Excel). Os títulos das colunas são os mesmos da importação. */
+  async function baixarClientes(botao) {
+    const texto = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = 'Gerando…';
+    try {
+      const lista = await Api.get('/api/clientes/exportar');
+      if (!lista.length) {
+        UI.toast('Nenhum cliente cadastrado ainda.', 'erro');
+        return;
+      }
+      // com pontuação o Excel não apaga o zero da frente do CPF/CEP
+      const doc = (d) => !d ? '' : d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')
+        : d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+      const cep = (c) => c ? c.replace(/(\d{5})(\d{3})/, '$1-$2') : '';
+      const simNao = (b) => b ? 'Sim' : 'Não';
+      const linhas = lista.map((c) => ({
+        ...c,
+        tipo_pessoa: c.tipo_pessoa === 'J' ? 'J' : 'F',
+        cpf_cnpj: doc(c.cpf_cnpj),
+        cep: cep(c.cep),
+        whatsapp: simNao(c.whatsapp),
+        ativo: simNao(c.ativo),
+        criado_em: c.criado_em ? UI.data(c.criado_em) : '',
+        ultimo_atendimento: c.ultimo_atendimento ? UI.data(c.ultimo_atendimento) : ''
+      }));
+      UI.baixarCSV(`clientes-${UI.hojeIso()}.csv`, [
+        ['nome', 'Nome'], ['tipo_pessoa', 'Tipo de pessoa (F/J)'], ['cpf_cnpj', 'CPF/CNPJ'],
+        ['telefone', 'Telefone'], ['telefone2', 'Telefone 2'], ['whatsapp', 'Recebe WhatsApp'],
+        ['email', 'E-mail'], ['cep', 'CEP'], ['logradouro', 'Endereço'], ['numero', 'Número'],
+        ['complemento', 'Complemento'], ['bairro', 'Bairro'], ['cidade', 'Cidade'], ['uf', 'UF'],
+        ['origem', 'Como conheceu'], ['observacoes', 'Observações'], ['ativo', 'Ativo'],
+        ['criado_em', 'Cadastrado em'], ['equipamentos', 'Equipamentos'], ['orcamentos', 'Orçamentos'],
+        ['concluidos', 'Concluídos'], ['total_gasto', 'Total gasto'], ['ultimo_atendimento', 'Último atendimento']
+      ], linhas);
+      UI.toast(`${lista.length} cliente(s) exportado(s).`);
+    } catch (e) {
+      UI.erro(e);
+    } finally {
+      botao.disabled = false;
+      botao.textContent = texto;
+    }
+  }
+
   async function lista(el) {
     const custos = App.podeVerCustos();
     el.innerHTML = `
-      <div class="cab-secao"><h1>Clientes</h1><div class="acoes-cab">${App.pode('ADMIN') ? '<a class="btn ghost" href="#/importar/clientes">📥 Importar planilha</a>' : ''}<button class="btn" type="button" id="novo">+ Novo cliente</button></div></div>
+      <div class="cab-secao"><h1>Clientes</h1><div class="acoes-cab">${App.pode('ADMIN') ? '<button class="btn ghost" type="button" id="baixarCsv">⬇️ Baixar CSV</button><a class="btn ghost" href="#/importar/clientes">📥 Importar planilha</a>' : ''}<button class="btn" type="button" id="novo">+ Novo cliente</button></div></div>
       <section class="card">
         <form id="filtro" class="linha-filtros">
           ${UI.campo('Buscar', '<input name="busca" type="search" placeholder="Nome, telefone, e-mail ou CPF/CNPJ">')}
@@ -122,6 +166,7 @@ const Clientes = (() => {
         </form>
       </section>
       <section class="card"><div id="resultado"><p class="carregando">Carregando…</p></div></section>`;
+    UI.$('#baixarCsv', el)?.addEventListener('click', (ev) => baixarClientes(ev.currentTarget));
 
     const colunas = [
       { titulo: 'Nome', render: (l) => esc(l.nome) + (l.ativo ? '' : ' <span class="tag">inativo</span>') + (l.tipo_pessoa === 'J' ? ' <span class="tag">PJ</span>' : '') },

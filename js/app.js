@@ -114,7 +114,7 @@ const App = (() => {
   let telaAtual = '';
   function mostrarCabecalho(titulo) {
     if (titulo !== undefined) telaAtual = titulo;
-    const empresa = Api.empresa()?.nome || config?.loja || 'Orçamentos';
+    const empresa = Api.empresa()?.nome || config?.loja || 'OrçaTec';
     UI.$('#nomeLoja').textContent = empresa;
     UI.$('#telaAtual').textContent = telaAtual;
     document.title = (telaAtual ? telaAtual + ' – ' : '') + empresa;

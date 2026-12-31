@@ -23,12 +23,6 @@
     aviso.classList.add('info');
   }
 
-  // No plano gratuito do Render a API "dorme" após 15 min sem uso e leva cerca de
-  // 1 minuto para acordar. Já cutuca a API ao abrir a tela, enquanto a pessoa digita.
-  const acordar = () => fetch(String(window.APP_CONFIG.API_URL).replace(/\/+$/, '') + '/api/health',
-    { credentials: 'omit', cache: 'no-store' }).catch(() => {});
-  acordar();
-
   // empresa com teste vencido ou assinatura vencida: mostra os botões de assinar
   async function mostrarPlanos() {
     const caixa = document.getElementById('planos');
@@ -72,6 +66,7 @@
       return;
     }
     botao.disabled = true;
+    botao.classList.add('carregando-btn');
     botao.textContent = 'Entrando…';
     aviso.textContent = '';
     const lento = setTimeout(() => {
@@ -92,6 +87,7 @@
     } finally {
       clearTimeout(lento);
       botao.disabled = false;
+      botao.classList.remove('carregando-btn');
       botao.textContent = 'Entrar';
     }
   });

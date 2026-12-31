@@ -7,16 +7,23 @@
         content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:8080 http://127.0.0.1:8080; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <title>Esqueci minha senha – Orçamentos</title>
+  <title>Esqueci minha senha – OrçaTec</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="login-pagina">
+  <div class="auth-coluna">
+    <a class="auth-marca" href="login.html" aria-label="OrçaTec – página de entrada">
+      <img src="img/logo-orcatec.svg" alt="" width="52" height="52">
+      <span class="marca-nome">Orça<span>Tec</span></span>
+    </a>
+    <p class="auth-slogan">Orçamentos e OS para a sua assistência técnica</p>
   <main class="login-card">
     <h1>Esqueci minha senha</h1>
     <p class="suave">Informe o e-mail que você usa para entrar. Vamos enviar um link para criar uma nova senha.</p>
+    <p id="statusServidor" class="status-servidor" role="status" hidden></p>
 
     <form id="formEsqueci" novalidate>
       <label>E-mail
@@ -28,9 +35,12 @@
     <p class="suave pequeno">Não recebeu? Confira a caixa de spam ou peça ao administrador da sua assistência para redefinir a senha.</p>
     <p class="pequeno"><a href="login.html">← Voltar para o login</a></p>
   </main>
+    <p class="auth-rodape">© OrçaTec · <a href="termos.html">Termos de uso</a></p>
+  </div>
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/servidor.js"></script>
   <script src="js/esqueci-senha.js"></script>
 </body>
 </html>

@@ -6,16 +6,23 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:8080 http://127.0.0.1:8080; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Criar conta – Orçamentos</title>
+  <title>Criar conta – OrçaTec</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="login-pagina">
+  <div class="auth-coluna larga">
+    <a class="auth-marca" href="login.html" aria-label="OrçaTec – página de entrada">
+      <img src="img/logo-orcatec.svg" alt="" width="52" height="52">
+      <span class="marca-nome">Orça<span>Tec</span></span>
+    </a>
+    <p class="auth-slogan">Orçamentos e OS para a sua assistência técnica</p>
   <main class="login-card cadastro-card">
     <h1>Crie sua conta grátis</h1>
     <p class="suave">Teste o sistema de orçamentos na sua assistência, sem cartão de crédito.</p>
+    <p id="statusServidor" class="status-servidor" role="status" hidden></p>
 
     <form id="formCadastro" novalidate>
       <h3>Sua assistência</h3>
@@ -58,9 +65,12 @@
     </form>
     <p class="suave pequeno">Já tem conta? <a href="login.html">Entrar</a></p>
   </main>
+    <p class="auth-rodape">© OrçaTec · <a href="termos.html">Termos de uso</a></p>
+  </div>
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/servidor.js"></script>
   <script src="js/cadastro.js"></script>
 </body>
 </html>

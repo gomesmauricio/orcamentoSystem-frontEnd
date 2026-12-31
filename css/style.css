@@ -315,3 +315,58 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 .mapeamento select { font-weight: 400; }
 .card h3 { font-size: 1rem; margin: 18px 0 8px; }
 .acoes-cab { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------------- Identidade OrçaTec (telas de entrada) ---------------- */
+.login-pagina {
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255,255,255,.16), rgba(255,255,255,0) 55%),
+    linear-gradient(135deg, #0d2a5c, var(--primaria));
+}
+.auth-coluna { width: min(440px, 100%); display: flex; flex-direction: column; align-items: center; }
+.auth-coluna.larga { width: min(560px, 100%); }
+.auth-coluna .login-card { width: 100%; }
+.auth-marca { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.auth-marca img { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.marca-nome { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.marca-nome span { color: #fbbf24; }
+.auth-slogan { color: rgba(255,255,255,.85); text-align: center; margin: 8px 0 20px; font-size: .95rem; }
+.auth-rodape { color: rgba(255,255,255,.75); font-size: .82rem; margin: 18px 0 0; }
+.auth-rodape a { color: #fff; }
+.login-card h1 { color: #0d2a5c; }
+.login-card .btn:not(.ghost) { background: var(--primaria); }
+.login-card input:focus { outline: 2px solid #fbbf24; outline-offset: 1px; }
+
+/* logo no topo do sistema */
+.logo-topo { width: 30px; height: 30px; border-radius: 7px; flex: none; }
+
+/* ---------------- Círculo de espera ---------------- */
+.spinner {
+  display: inline-block; width: 18px; height: 18px; flex: none;
+  border: 3px solid rgba(31,95,191,.2); border-top-color: var(--primaria); border-right-color: #fbbf24;
+  border-radius: 50%; animation: girar .8s linear infinite; vertical-align: middle;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.5s; } }
+
+.status-servidor { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 12px;
+  border-radius: 8px; font-size: .9rem; font-weight: 600; background: var(--primaria-clara); color: var(--primaria-escura); }
+.status-servidor.ok { background: #dcf5e4; color: #146c34; }
+.status-servidor.erro { background: #fde4e1; color: #a23a1f; }
+
+/* botão "Entrando…" com o círculo girando */
+.btn.carregando-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.btn.carregando-btn::before { content: ""; width: 16px; height: 16px; border: 3px solid rgba(255,255,255,.35);
+  border-top-color: #fff; border-radius: 50%; animation: girar .8s linear infinite; }
+
+/* aviso flutuante dentro do sistema quando o servidor demora */
+.aguarde-servidor { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000;
+  display: flex; align-items: center; gap: 12px; max-width: min(520px, calc(100% - 32px));
+  background: #0d2a5c; color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: .92rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.aguarde-servidor[hidden] { display: none; }
+.aguarde-servidor .spinner { border-color: rgba(255,255,255,.25); border-top-color: #fff; border-right-color: #fbbf24; }
+
+/* "Carregando…" das telas com o círculo */
+.carregando { display: flex; align-items: center; gap: 10px; }
+.carregando::before { content: ""; width: 18px; height: 18px; flex: none; border: 3px solid rgba(31,95,191,.2);
+  border-top-color: var(--primaria); border-right-color: #fbbf24; border-radius: 50%; animation: girar .8s linear infinite; }

@@ -85,7 +85,54 @@ const Api = (() => {
     return URL.createObjectURL(await resp.blob());
   }
 
+  // ---------------------------------------------------------- servidor lento
+  // No plano gratuito o servidor dorme e leva até 1 minuto para acordar: quando
+  // uma chamada demora, aparece um aviso com o círculo de espera.
+  let pendentes = 0;
+  let timerAviso = null;
+  let timerAviso2 = null;
+  function avisoLento(texto) {
+    if (document.getElementById('statusServidor')) return; // telas de entrada têm o próprio aviso
+    let el = document.getElementById('aguardeServidor');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'aguardeServidor';
+      el.className = 'aguarde-servidor';
+      el.setAttribute('role', 'status');
+      const s = document.createElement('span');
+      s.className = 'spinner';
+      s.setAttribute('aria-hidden', 'true');
+      el.append(s, document.createElement('span'));
+      document.body.appendChild(el);
+    }
+    el.lastChild.textContent = texto;
+    el.hidden = false;
+  }
+  function inicioChamada() {
+    if (pendentes++ === 0) {
+      timerAviso = setTimeout(() => avisoLento('Aguarde, carregando…'), 2500);
+      timerAviso2 = setTimeout(() => avisoLento('O servidor está acordando. Isso leva até 1 minuto na primeira vez do dia.'), 7000);
+    }
+  }
+  function fimChamada() {
+    if (--pendentes > 0) return;
+    pendentes = 0;
+    clearTimeout(timerAviso);
+    clearTimeout(timerAviso2);
+    const el = document.getElementById('aguardeServidor');
+    if (el) el.hidden = true;
+  }
+
   async function requisicao(metodo, caminho, corpo, params) {
+    inicioChamada();
+    try {
+      return await requisicaoDireta(metodo, caminho, corpo, params);
+    } finally {
+      fimChamada();
+    }
+  }
+
+  async function requisicaoDireta(metodo, caminho, corpo, params) {
     const publica = ['/api/auth/login', '/api/auth/cadastro', '/api/auth/esqueci-senha',
       '/api/auth/redefinir-senha', '/api/auth/redefinir-senha/verificar'].includes(caminho);
     const headers = { Accept: 'application/json' };
