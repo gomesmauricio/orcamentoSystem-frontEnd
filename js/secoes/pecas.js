@@ -62,7 +62,7 @@
 
   async function catalogo(el) {
     el.innerHTML = `
-      <div class="cab-secao"><h1>Peças e fornecedores</h1><button type="button" class="btn" id="nova">+ Nova peça</button></div>
+      <div class="cab-secao"><h1>Peças e fornecedores</h1><div class="acoes-cab"><a class="btn ghost" href="#/importar/pecas">📥 Importar planilha</a><button type="button" class="btn" id="nova">+ Nova peça</button></div></div>
       ${abas('catalogo')}
       <section class="card">
         <form id="filtro" class="linha-filtros">
@@ -215,7 +215,7 @@
       { titulo: '', render: (f) => `<button type="button" class="btn ghost mini" data-editar="${f.id}">Editar</button>` }
     ];
     el.innerHTML = `
-      <div class="cab-secao"><h1>Peças e fornecedores</h1><button type="button" class="btn" id="novo">+ Novo fornecedor</button></div>
+      <div class="cab-secao"><h1>Peças e fornecedores</h1><div class="acoes-cab"><a class="btn ghost" href="#/importar/fornecedores">📥 Importar planilha</a><button type="button" class="btn" id="novo">+ Novo fornecedor</button></div></div>
       ${abas('fornecedores')}
       <section class="card">${UI.tabela(colunas, lista, { vazio: 'Nenhum fornecedor cadastrado.' })}</section>`;
 

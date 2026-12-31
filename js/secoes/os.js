@@ -350,6 +350,8 @@
           ${os.previsao_entrega ? `<dt>Previsão de entrega</dt><dd>${UI.data(os.previsao_entrega)}</dd>` : ''}
           ${linha('Observações', os.observacoes)}
           ${os.entregue_em ? `<dt>Entregue em</dt><dd>${UI.dataHora(os.entregue_em)}</dd>` : ''}
+          ${os.importado ? `<dt>Origem</dt><dd>Importada do sistema anterior${os.numero_anterior ? ' · nº ' + esc(os.numero_anterior) : ''}</dd>` : ''}
+          ${os.valor_cobrado != null ? `<dt>Valor cobrado</dt><dd>${UI.moeda(os.valor_cobrado)}</dd>` : ''}
         </dl>
       </section>
 
@@ -360,7 +362,7 @@
         <dl>
           ${linha('Problema encontrado', os.problema_encontrado)}
           ${linha('Solução', os.solucao)}
-          <dt>Laudo por</dt><dd>${esc(os.tecnico_nome || '–')} · ${UI.dataHora(os.laudo_em)}</dd>
+          ${os.tecnico_nome ? `<dt>Laudo por</dt><dd>${esc(os.tecnico_nome)} · ${UI.dataHora(os.laudo_em)}</dd>` : ''}
         </dl>` : `<p class="suave">${podeLaudo ? 'Depois de analisar o equipamento, registre o problema encontrado e a solução.' : 'O técnico ainda não registrou o laudo.'}</p>`}
       </section>
 

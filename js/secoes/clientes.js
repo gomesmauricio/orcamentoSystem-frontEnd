@@ -114,7 +114,7 @@ const Clientes = (() => {
   async function lista(el) {
     const custos = App.podeVerCustos();
     el.innerHTML = `
-      <div class="cab-secao"><h1>Clientes</h1><button class="btn" type="button" id="novo">+ Novo cliente</button></div>
+      <div class="cab-secao"><h1>Clientes</h1><div class="acoes-cab">${App.pode('ADMIN') ? '<a class="btn ghost" href="#/importar/clientes">📥 Importar planilha</a>' : ''}<button class="btn" type="button" id="novo">+ Novo cliente</button></div></div>
       <section class="card">
         <form id="filtro" class="linha-filtros">
           ${UI.campo('Buscar', '<input name="busca" type="search" placeholder="Nome, telefone, e-mail ou CPF/CNPJ">')}

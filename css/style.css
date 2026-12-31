@@ -306,3 +306,12 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 
 /* elementos escondidos pelo atributo hidden (formulários com display próprio) */
 [hidden] { display: none !important; }
+
+/* ---------- importação de planilhas ---------- */
+.arquivo-importar { display: block; padding: 18px; border: 2px dashed var(--borda); border-radius: var(--raio); text-align: center; background: var(--primaria-clara); cursor: pointer; }
+.arquivo-importar input { max-width: 100%; }
+.mapeamento { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 16px; margin: 10px 0 4px; }
+.mapeamento label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 600; }
+.mapeamento select { font-weight: 400; }
+.card h3 { font-size: 1rem; margin: 18px 0 8px; }
+.acoes-cab { display: flex; flex-wrap: wrap; gap: 8px; }
